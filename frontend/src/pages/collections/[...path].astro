@@ -4,9 +4,12 @@ import { supabase } from '../../lib/supabase';
 import { getCachedData } from '../../lib/redisCache';
 import { Image } from 'astro:assets';
 
-// Collection landing pages are cacheable content — serve via ISR.
+// Collection landing pages are cacheable content — cache at Cloudflare Edge.
 export const prerender = false;
-export const isr = { expiration: 300 };
+Astro.response.headers.set(
+  'Cache-Control',
+  'public, max-age=0, s-maxage=300, stale-while-revalidate=86400'
+);
 
 const { path } = Astro.params;
 const parts = path ? path.split('/').filter(Boolean) : [];

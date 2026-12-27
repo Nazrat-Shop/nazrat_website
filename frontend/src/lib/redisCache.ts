@@ -1,7 +1,10 @@
 import { Redis } from "@upstash/redis";
 
-const redisUrl = import.meta.env.UPSTASH_REDIS_REST_URL;
-const redisToken = import.meta.env.UPSTASH_REDIS_REST_TOKEN;
+const readEnv = (viteVal: string | undefined, key: string): string | undefined =>
+  viteVal ?? (typeof process !== 'undefined' ? process.env[key] : undefined);
+
+const redisUrl = readEnv(import.meta.env.UPSTASH_REDIS_REST_URL, 'UPSTASH_REDIS_REST_URL');
+const redisToken = readEnv(import.meta.env.UPSTASH_REDIS_REST_TOKEN, 'UPSTASH_REDIS_REST_TOKEN');
 
 export const redis = redisUrl && redisToken
   ? new Redis({

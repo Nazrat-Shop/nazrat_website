@@ -15,8 +15,15 @@ declare global {
   interface Window {
     _klOnsite: any;
     __klaviyoProductData: any;
+    turnstile?: {
+      render: (container: HTMLElement, options: Record<string, unknown>) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId?: string) => void;
+    };
   }
 }
+
+const TURNSTILE_SITE_KEY = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
 
 interface FormData {
   fullName: string;
@@ -76,6 +83,51 @@ export default function CheckoutFlow() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [userPoints, setUserPoints] = useState(0);
+  const [turnstileToken, setTurnstileToken] = useState<string>('');
+  const turnstileRef = React.useRef<HTMLDivElement | null>(null);
+  const turnstileWidgetId = React.useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY || typeof window === 'undefined' || !isClient) return;
+
+    const renderWidget = () => {
+      if (!turnstileRef.current || !window.turnstile || turnstileWidgetId.current) return;
+      turnstileWidgetId.current = window.turnstile.render(turnstileRef.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        theme: 'light',
+        size: 'flexible',
+        callback: (token: string) => setTurnstileToken(token),
+        'expired-callback': () => setTurnstileToken(''),
+        'error-callback': () => setTurnstileToken(''),
+      });
+    };
+
+    if (window.turnstile) {
+      renderWidget();
+      return;
+    }
+
+    const scriptId = 'cf-turnstile-script';
+    let script = document.getElementById(scriptId) as HTMLScriptElement | null;
+    if (!script) {
+      script = document.createElement('script');
+      script.id = scriptId;
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.defer = true;
+      script.onload = renderWidget;
+      document.head.appendChild(script);
+    } else {
+      script.addEventListener('load', renderWidget);
+    }
+
+    return () => {
+      if (turnstileWidgetId.current && window.turnstile?.remove) {
+        window.turnstile.remove(turnstileWidgetId.current);
+        turnstileWidgetId.current = null;
+      }
+    };
+  }, [isClient]);
 
   const selectedDivisionObj =
     BD_DIVISIONS.find((d) => d.name === formData.division) || BD_DIVISIONS[0];
@@ -316,6 +368,19 @@ export default function CheckoutFlow() {
       const normalizedPhone = parsed.data.phone;
       setFormData((prev) => ({ ...prev, phone: normalizedPhone }));
 
+      // Verify invisible/managed Turnstile token server-side when configured
+      if (TURNSTILE_SITE_KEY) {
+        const tsResp = await fetch('/api/verify-turnstile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ turnstileToken }),
+        });
+        const tsJson = await tsResp.json().catch(() => ({ ok: false }));
+        if (!tsResp.ok || !tsJson?.ok) {
+          throw new Error(tsJson?.error || 'Security verification failed. Please retry.');
+        }
+      }
+
       const response = await supabase.functions.invoke('create-order', {
         body: {
           cartItems: cartArray,
@@ -329,6 +394,7 @@ export default function CheckoutFlow() {
           couponCode: appliedCoupon ? appliedCoupon.code : couponCode,
           userId,
           currency,
+          turnstileToken: turnstileToken || undefined,
         },
       });
 
@@ -603,6 +669,10 @@ export default function CheckoutFlow() {
               <p className="text-xs text-gray-500">Secure mobile payment.</p>
             </div>
           </div>
+
+          {TURNSTILE_SITE_KEY && (
+            <div ref={turnstileRef} className="mt-6" aria-label="Security verification" />
+          )}
 
           <button
             type="submit"

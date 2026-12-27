@@ -133,9 +133,9 @@ export default function ErpIntegrationsHub({
         </div>
         <div className="bg-gray-900 border border-gray-800 rounded-lg p-5 flex flex-col justify-between">
           <div>
-            <p className="text-xs text-gray-400 uppercase tracking-wider">ISR &amp; Algolia Bridge</p>
+            <p className="text-xs text-gray-400 uppercase tracking-wider">Edge Cache &amp; Algolia Bridge</p>
             <p className="text-xs text-gray-400 mt-1">
-              Revalidates Vercel cache &amp; syncs product feed.
+              Purges Cloudflare Edge cache &amp; syncs product feed.
             </p>
           </div>
           <button

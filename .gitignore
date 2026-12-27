@@ -30,6 +30,10 @@ dist-ssr
 # Vercel
 .vercel/
 
+# Cloudflare Workers
+.wrangler/
+frontend/.wrangler/
+
 # Local agent/cache artifacts
 .zcode/
 frontend/playwright-report/
@@ -39,3 +43,5 @@ frontend/test-results/
 .env
 .env.local
 .env.production
+.dev.vars
+frontend/.dev.vars

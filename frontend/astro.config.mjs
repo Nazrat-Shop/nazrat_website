@@ -3,22 +3,25 @@ import { defineConfig } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
-import vercel from '@astrojs/vercel';
+import cloudflare from '@astrojs/cloudflare';
 import sentry from '@sentry/astro';
 import partytown from '@astrojs/partytown';
 
 // https://astro.build/config
 export default defineConfig({
   // Used for absolute URL generation (canonical, OG, sitemap, structured data)
-  site: process.env.SITE_URL || 'https://nazrat.com',
+  site: process.env.SITE_URL || 'https://shopnazrat.com',
   output: 'server',
-  adapter: vercel({ isr: true }),
+  adapter: cloudflare({
+    imageService: 'compile',
+  }),
   image: {
-    domains: ['images.unsplash.com', 'hnehrjejdpnmbhsjkhot.supabase.co'],
+    domains: ['images.unsplash.com', 'hnehrjejdpnmbhsjkhot.supabase.co', 'shopnazrat.com'],
   },
   vite: {
     plugins: [tailwindcss()],
     build: {
+      sourcemap: false,
       rollupOptions: {
         output: {
           // Split heavy vendors into long-cacheable chunks so product/home
@@ -30,26 +33,26 @@ export default defineConfig({
             if (id.includes('@supabase')) return 'vendor-supabase';
             if (id.includes('recharts') || id.includes('d3')) return 'vendor-charts';
             if (id.includes('@tanstack')) return 'vendor-erp-table';
-            if (id.includes('algoliasearch') || id.includes('react-instantsearch')) return 'vendor-search';
+            if (id.includes('algoliasearch')) return 'vendor-search';
             if (id.includes('react') || id.includes('scheduler')) return 'vendor-react';
             if (id.includes('sonner') || id.includes('lucide')) return 'vendor-ui';
-          }
-        }
-      }
-    }
+          },
+        },
+      },
+    },
   },
 
   integrations: [
     react(),
     sentry({
-      project: "javascript-astro",
-      org: "nazrat",
+      project: 'javascript-astro',
+      org: 'nazrat',
       authToken: process.env.SENTRY_AUTH_TOKEN,
     }),
     partytown({
       config: {
         forward: ['dataLayer.push', 'klaviyo.push'],
       },
-    })
-  ]
+    }),
+  ],
 });

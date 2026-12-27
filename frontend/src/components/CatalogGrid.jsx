@@ -22,9 +22,13 @@ export default function CatalogGrid({
     setVisibleCount(12);
   }, [selectedSub, selectedColors, selectedMaterials, maxPrice, sortOrder]);
 
+  const safeProducts = Array.isArray(initialProducts) ? initialProducts : [];
+  const safeCategories = Array.isArray(categories) ? categories : [];
+  const safeSubCategories = Array.isArray(subCategories) ? subCategories : [];
+
   // Extract unique colors and materials
-  const allColors = [...new Set(initialProducts.flatMap(p => p.colors || []))];
-  const allMaterials = [...new Set(initialProducts.map(p => p.material).filter(Boolean))];
+  const allColors = [...new Set(safeProducts.flatMap(p => p.colors || []))];
+  const allMaterials = [...new Set(safeProducts.map(p => p.material).filter(Boolean))];
 
   const parsePrice = (priceStr) => {
     if (typeof priceStr === 'number') return priceStr;
@@ -33,7 +37,7 @@ export default function CatalogGrid({
     return parseInt(cleaned) || 0;
   };
 
-  let filtered = initialProducts.filter(p => {
+  let filtered = safeProducts.filter(p => {
     const matchSub = selectedSub === 'All' || p.subCategory === selectedSub;
     const matchPrice = parsePrice(p.price) <= maxPrice;
     const matchColor = selectedColors.length === 0 || (p.colors && p.colors.some(c => selectedColors.includes(c)));
@@ -96,7 +100,7 @@ export default function CatalogGrid({
                   All Collections
                 </label>
               </li>
-              {categories.map(cat => {
+              {safeCategories.map(cat => {
                 const isSelected = currentCategory && (
                   currentCategory.toLowerCase() === cat.slug.toLowerCase() ||
                   (cat.slug.toLowerCase() === 'selfcare' && (currentCategory.toLowerCase() === 'self-care' || currentCategory.toLowerCase() === 'selfcare'))
@@ -122,7 +126,7 @@ export default function CatalogGrid({
           </div>
 
           {/* Sub Categories Filter */}
-          {subCategories && subCategories.length > 0 && (
+          {safeSubCategories.length > 0 && (
             <div className="mb-8">
               <h4 className="text-sm font-semibold mb-3 text-gray-800 tracking-wide uppercase border-b border-gray-100 pb-1">Sub Categories</h4>
               <ul className="space-y-2 text-sm text-gray-600">
@@ -141,7 +145,7 @@ export default function CatalogGrid({
                     All
                   </label>
                 </li>
-                {subCategories.map(sub => (
+                {safeSubCategories.map(sub => (
                   <li key={sub}>
                     <label className="flex items-center cursor-pointer hover:text-brand-forest transition-colors py-1">
                       <input 

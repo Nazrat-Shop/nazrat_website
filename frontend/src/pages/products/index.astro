@@ -5,10 +5,12 @@ import { supabase, getOptimizedImage } from '../../lib/supabase';
 import { getCachedData } from '../../lib/redisCache';
 import { PUBLIC_PRODUCT_COLUMNS } from '../../lib/siteData';
 
-// Catalog is query-driven; serve via ISR so filtered listings are CDN-cached
-// (5-min) while still reflecting new products quickly.
+// Catalog is query-driven; cache at Cloudflare Edge (5-min s-maxage, 24h SWR).
 export const prerender = false;
-export const isr = { expiration: 300 };
+Astro.response.headers.set(
+  'Cache-Control',
+  'public, max-age=0, s-maxage=300, stale-while-revalidate=86400'
+);
 
 
 const search = (Astro.url.searchParams.get('q') || Astro.url.searchParams.get('search') || '').trim() || null;
@@ -157,7 +159,7 @@ const pageTitle = category && category !== 'all' ? `${category.charAt(0).toUpper
       subCategories={availableSubcategories as never[]}
       currentCategory={category || undefined}
       initialSubCategory={subCategory || undefined}
-      categories={(dbCategories as any) as never[]}
+      categories={((dbCategories || []) as any) as never[]}
     />
   </div>
 </Layout>

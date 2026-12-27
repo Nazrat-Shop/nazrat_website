@@ -70,7 +70,9 @@ export async function verifyErpApiKey(
   }
 
   // 2. Constant-time fallback to ERP_API_KEY env var
-  const envKey = import.meta.env.ERP_API_KEY;
+  const envKey =
+    import.meta.env.ERP_API_KEY ??
+    (typeof process !== 'undefined' ? process.env.ERP_API_KEY : undefined);
   if (envKey && timingSafeCompare(providedKey, envKey)) {
     return {
       authorized: true,

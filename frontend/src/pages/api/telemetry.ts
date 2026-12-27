@@ -81,8 +81,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     const linkedUserId = session.user?.id || null;
 
     const ua = request.headers.get('user-agent') || '';
-    const city = decodeHeaderCity(request.headers.get('x-vercel-ip-city'));
-    const country = request.headers.get('x-vercel-ip-country')?.slice(0, 8) || null;
+    const city = decodeHeaderCity(
+      request.headers.get('cf-ipcity') || request.headers.get('x-vercel-ip-city')
+    );
+    const country =
+      (request.headers.get('cf-ipcountry') || request.headers.get('x-vercel-ip-country'))?.slice(0, 8) ||
+      null;
     const deviceType = inferDeviceType(ua);
     const ctx = parsed.data.context || {};
 

@@ -1,7 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+const readEnv = (viteVal: string | undefined, key: string): string | undefined =>
+  viteVal ?? (typeof process !== 'undefined' ? process.env[key] : undefined);
+
+const supabaseUrl = readEnv(import.meta.env.PUBLIC_SUPABASE_URL, 'PUBLIC_SUPABASE_URL') || '';
+const supabaseAnonKey = readEnv(import.meta.env.PUBLIC_SUPABASE_ANON_KEY, 'PUBLIC_SUPABASE_ANON_KEY') || '';
 
 const isInvalidUrl = !supabaseUrl || supabaseUrl === 'YOUR_SUPABASE_PROJECT_URL' || !supabaseUrl.startsWith('http');
 const isInvalidKey = !supabaseAnonKey || supabaseAnonKey === 'YOUR_SUPABASE_ANON_KEY';

@@ -4,24 +4,39 @@
 // (product cards, homepage sliders, etc.).
 
 const cloudinaryCloudName = import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME;
+const r2PublicUrl = (import.meta.env.PUBLIC_R2_PUBLIC_URL || '').replace(/\/$/, '');
 
 /**
  * Helper to get a sized and format-optimized image URL.
- * Routes through Cloudinary if configured, otherwise falls back to
- * Supabase/Unsplash transform params. Pure string manipulation — no network.
+ * Prefers Cloudflare R2 custom domain routing when `PUBLIC_R2_PUBLIC_URL` is
+ * configured for relative/R2-hosted media paths, otherwise routes through
+ * Cloudinary if configured, or falls back to Unsplash/Supabase transforms.
  */
 export function getOptimizedImage(url: string | null | undefined, width = 600): string {
   if (!url) {
     url = 'https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?q=80&w=600&auto=format&fit=crop';
   }
 
-  // If Cloudinary is configured, use its powerful fetch API for ALL images
+  // Optional Cloudflare R2 custom domain routing (preserves absolute external URLs)
+  if (r2PublicUrl) {
+    if (url.startsWith('r2://')) {
+      return `${r2PublicUrl}/${url.slice('r2://'.length).replace(/^\/+/, '')}`;
+    }
+    if (url.startsWith('/media/')) {
+      return `${r2PublicUrl}${url}`;
+    }
+    if (url.startsWith(r2PublicUrl)) {
+      return url;
+    }
+  }
+
+  // If Cloudinary is configured, use its fetch API for external images
   if (cloudinaryCloudName && cloudinaryCloudName !== 'YOUR_CLOUDINARY_CLOUD_NAME_HERE') {
     const cloudinaryBase = `https://res.cloudinary.com/${cloudinaryCloudName}/image/fetch/f_auto,q_auto,w_${width},c_fill/`;
     return `${cloudinaryBase}${url}`;
   }
 
-  // --- Fallbacks if Cloudinary is not configured ---
+  // --- Fallbacks if R2/Cloudinary are not configured ---
 
   // Unsplash Optimization
   if (url.includes('images.unsplash.com')) {

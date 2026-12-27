@@ -1,10 +1,6 @@
 import { ImageResponse } from '@vercel/og';
 import type { APIRoute } from 'astro';
 
-export const config = {
-  runtime: 'edge', // Vercel edge runtime for speed
-};
-
 export const GET: APIRoute = async ({ request }) => {
   try {
     const url = new URL(request.url);
