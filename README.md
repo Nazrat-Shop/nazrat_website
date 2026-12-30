@@ -64,7 +64,7 @@ The platform is integrated with Supabase PostgreSQL tables:
 ## Getting Started
 
 ### 1. Prerequisites
-Ensure you have Node.js (v18+) and npm installed.
+Ensure you have Node.js 24.x or 26+ and npm installed.
 
 ### 2. Local Setup
 1. Clone the repository.
@@ -85,7 +85,8 @@ Ensure you have Node.js (v18+) and npm installed.
    ```bash
    npm run dev
    ```
-   Open `http://localhost:4321` in your browser.
+   This runs the Cloudflare-aware local runtime. Open `http://localhost:4321`
+   in your browser.
 
 ---
 
@@ -96,6 +97,7 @@ To verify and bundle the application for production:
 npm run build
 ```
 
-The app compiles into server-side entrypoints located in `dist/` ready to run.
-* **Vercel**: Select **Astro** as the framework preset, set build command to `npm run build`, and add environment variables in Vercel settings.
-* **Netlify**: Connect repository, set build command to `npm run build`, publish directory to `dist/`, and add environment variables in settings.
+The Cloudflare adapter generates the Worker build output. Preview locally with
+`npm run preview:cf` and deploy with `npm run deploy` from `frontend/`. Worker
+settings and non-secret bindings are configured in `frontend/cloudflare.config.ts`;
+secrets belong in Cloudflare's secret store, not that file.

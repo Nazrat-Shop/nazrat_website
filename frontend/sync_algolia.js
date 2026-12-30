@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import algoliasearch from 'algoliasearch';
+import { algoliasearch } from 'algoliasearch';
 import path from 'path';
 import { pathToFileURL } from 'url';
 
@@ -145,7 +145,6 @@ export async function syncProductsToAlgolia() {
 
   const supabase = createClient(supabaseUrl, supabaseKey);
   const algoliaClient = algoliasearch(algoliaAppId, algoliaAdminKey);
-  const index = algoliaClient.initIndex(ALGOLIA_INDEX_NAME);
 
   console.log('Fetching products from Supabase...');
   const { data: products, error } = await supabase.from('products').select('*');
@@ -160,14 +159,25 @@ export async function syncProductsToAlgolia() {
 
   try {
     console.log('1/3 Configuring index settings (priority, custom ranking, typo tolerance, facets)...');
-    await index.setSettings(ALGOLIA_INDEX_SETTINGS);
+    await algoliaClient.setSettings({
+      indexName: ALGOLIA_INDEX_NAME,
+      indexSettings: ALGOLIA_INDEX_SETTINGS,
+    });
 
     console.log('2/3 Batch-saving Bangladesh fashion & Manglish synonyms...');
-    await index.saveSynonyms(ALGOLIA_SYNONYMS, { replaceExistingSynonyms: true });
+    await algoliaClient.saveSynonyms({
+      indexName: ALGOLIA_INDEX_NAME,
+      synonymHit: ALGOLIA_SYNONYMS,
+      replaceExistingSynonyms: true,
+    });
 
     console.log('3/3 Uploading product objects to Algolia...');
-    const { objectIDs } = await index.saveObjects(algoliaRecords);
-    console.log(`Successfully indexed ${objectIDs.length} products, settings, and ${ALGOLIA_SYNONYMS.length} synonym sets to "${ALGOLIA_INDEX_NAME}"!`);
+    await algoliaClient.saveObjects({
+      indexName: ALGOLIA_INDEX_NAME,
+      objects: algoliaRecords,
+      waitForTasks: true,
+    });
+    console.log(`Successfully indexed ${algoliaRecords.length} products, settings, and ${ALGOLIA_SYNONYMS.length} synonym sets to "${ALGOLIA_INDEX_NAME}"!`);
   } catch (err) {
     console.error('Error indexing to Algolia:', err);
     process.exit(1);

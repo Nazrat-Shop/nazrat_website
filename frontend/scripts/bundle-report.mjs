@@ -1,5 +1,5 @@
 // Bundle-size report for the NAZRAT storefront client bundles.
-// Gzips every JS/CSS asset under dist/client/_astro and groups by vendor chunk
+// Gzips every JS/CSS asset in the Cloudflare worker's client output and groups by vendor chunk
 // so we can prove the Supabase SDK / charts are NOT in the storefront critical
 // path. Run `npm run build && npm run bundle-report`.
 import { gzipSync } from 'node:zlib';
@@ -7,7 +7,9 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const clientDir = fileURLToPath(new URL('../dist/client/_astro/', import.meta.url));
+const clientDir = fileURLToPath(
+  new URL('../.cloudflare/output/v1/workers/default/assets/_astro/', import.meta.url),
+);
 
 function walk(dir) {
   const out = [];

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Package, Sparkles, ShieldCheck, Ruler } from 'lucide-react';
+import { Sparkles, ShieldCheck, Ruler } from 'lucide-react';
 
 const AccordionItem = ({ title, icon: Icon, children, defaultOpen = false }) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
@@ -64,15 +64,6 @@ export default function ProductAccordions() {
         </div>
         <p className="text-[11px] text-gray-500 italic">
           *All fabrics are pre-shrunk and generous in cut to accommodate custom bespoke silhouettes (Straight cut, A-line, Anarkali).
-        </p>
-      </AccordionItem>
-      
-      <AccordionItem title="The 7-Layer Luxury Unboxing" icon={Package}>
-        <p className="mb-2">
-          Every NAZRAT piece arrives in our signature embossed luxury keepsake box, wrapped in acid-free botanical tissue, sealed with a handcrafted gold wax stamp, and delicately scented with our private reserve oud mist.
-        </p>
-        <p className="text-[11px] text-brand-gold-ochre font-medium">
-          Includes an individually serialized Certificate of Authenticity and styling care envelope.
         </p>
       </AccordionItem>
       

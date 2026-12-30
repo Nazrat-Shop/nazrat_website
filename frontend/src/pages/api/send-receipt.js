@@ -1,11 +1,9 @@
 import { Resend } from 'resend';
 import { getServerSession } from '../../lib/supabase';
 import { timingSafeCompare } from '../../lib/timingSafe';
+import { getServerEnv } from '../../lib/env';
 
-const readEnv = (viteVal, key) =>
-  viteVal ?? (typeof process !== 'undefined' ? process.env[key] : undefined);
-
-const resendApiKey = readEnv(import.meta.env.RESEND_API_KEY, 'RESEND_API_KEY');
+const resendApiKey = getServerEnv('RESEND_API_KEY');
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
 
 function escapeHtml(str) {
@@ -21,7 +19,7 @@ function escapeHtml(str) {
 export const POST = async ({ request, cookies }) => {
   // Require either an internal server secret (x-internal-secret) or an authenticated admin session
   const providedSecret = request.headers.get('x-internal-secret');
-  const expectedSecret = readEnv(import.meta.env.INTERNAL_API_SECRET, 'INTERNAL_API_SECRET');
+  const expectedSecret = getServerEnv('INTERNAL_API_SECRET');
   const isInternalCall = Boolean(expectedSecret && timingSafeCompare(providedSecret, expectedSecret));
 
   let isAdminSession = false;
@@ -117,7 +115,7 @@ export const POST = async ({ request, cookies }) => {
     `;
 
     const { data: resendData, error } = await resend.emails.send({
-      from: readEnv(import.meta.env.RESEND_FROM_EMAIL, 'RESEND_FROM_EMAIL') || 'NAZRAT <onboarding@resend.dev>',
+      from: getServerEnv('RESEND_FROM_EMAIL', 'NAZRAT <orders@shopnazrat.com>'),
       to: [email],
       subject: `Order Confirmation #${safeOrderId}`,
       html: emailHtml,

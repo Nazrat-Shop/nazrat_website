@@ -1,7 +1,5 @@
 import { getServerAdminClient } from './supabaseAdmin';
-
-const readEnv = (viteVal: string | undefined, key: string): string | undefined =>
-  viteVal ?? (typeof process !== 'undefined' ? process.env[key] : undefined);
+import { getPublicEnv, getServerEnv } from './env';
 
 /**
  * Purges Cloudflare Edge Cache for specific storefront paths.
@@ -12,13 +10,10 @@ export async function purgeCloudflareCache(paths: string[] = []): Promise<{
   skipped?: boolean;
   error?: string;
 }> {
-  const zoneId = readEnv(import.meta.env.CLOUDFLARE_ZONE_ID, 'CLOUDFLARE_ZONE_ID');
-  const token = readEnv(
-    import.meta.env.CLOUDFLARE_CACHE_PURGE_TOKEN,
-    'CLOUDFLARE_CACHE_PURGE_TOKEN'
-  );
+  const zoneId = getServerEnv('CLOUDFLARE_ZONE_ID');
+  const token = getServerEnv('CLOUDFLARE_CACHE_PURGE_TOKEN');
   const siteOrigin = (
-    readEnv(import.meta.env.SITE_URL, 'SITE_URL') || 'https://shopnazrat.com'
+    getServerEnv('SITE_URL') || getPublicEnv('PUBLIC_SITE_URL', 'https://shopnazrat.com')
   ).replace(/\/$/, '');
 
   const uniquePaths = Array.from(new Set(paths.filter(Boolean)));

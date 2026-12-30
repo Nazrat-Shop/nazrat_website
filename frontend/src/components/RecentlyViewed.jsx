@@ -5,7 +5,7 @@ import ProductCardInteractive from './ProductCardInteractive';
 const recentlyViewed = [
   { id: 'chunri-batik', title: 'Chunri Batik Premium', price: '৳ 3,200', imageUrl: 'https://images.unsplash.com/photo-1605763240000-7e93b172d754?q=80&w=800&auto=format&fit=crop' },
   { id: 'muslin-white', title: 'Muslin White Elegance', price: '৳ 5,500', imageUrl: 'https://images.unsplash.com/photo-1596455607563-ad6193f76b17?q=80&w=800&auto=format&fit=crop' },
-  { id: 'silk-maroon', title: 'Raw Silk Maroon', price: '৳ 6,200', imageUrl: 'https://images.unsplash.com/photo-1583391733975-c9a929112443?q=80&w=800&auto=format&fit=crop' },
+  { id: 'silk-maroon', title: 'Raw Silk Maroon', price: '৳ 6,200', imageUrl: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?q=80&w=800&auto=format&fit=crop' },
 ];
 
 export default function RecentlyViewed() {

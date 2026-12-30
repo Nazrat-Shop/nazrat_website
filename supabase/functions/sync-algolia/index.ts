@@ -1,5 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import algoliasearch from "https://esm.sh/algoliasearch@4.22.1";
+import { algoliasearch } from "https://esm.sh/algoliasearch@5.68.0";
 
 const ALGOLIA_APP_ID = Deno.env.get("ALGOLIA_APP_ID") ?? "";
 const ALGOLIA_ADMIN_KEY = Deno.env.get("ALGOLIA_ADMIN_KEY") ?? "";
@@ -62,7 +61,7 @@ function transformProductRecord(record: Record<string, any>) {
   };
 }
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: getCorsHeaders(req) });
   }
@@ -73,16 +72,21 @@ serve(async (req) => {
     }
 
     const client = algoliasearch(ALGOLIA_APP_ID, ALGOLIA_ADMIN_KEY);
-    const index = client.initIndex(ALGOLIA_INDEX_NAME);
 
     const payload = await req.json();
     const { type, record, old_record } = payload;
 
     if ((type === "INSERT" || type === "UPDATE") && record?.id) {
       const algoliaRecord = transformProductRecord(record);
-      await index.saveObject(algoliaRecord);
+      await client.saveObject({
+        indexName: ALGOLIA_INDEX_NAME,
+        body: algoliaRecord,
+      });
     } else if (type === "DELETE" && old_record?.id) {
-      await index.deleteObject(old_record.id);
+      await client.deleteObject({
+        indexName: ALGOLIA_INDEX_NAME,
+        objectID: old_record.id,
+      });
     } else {
       throw new Error("Invalid Algolia webhook payload");
     }

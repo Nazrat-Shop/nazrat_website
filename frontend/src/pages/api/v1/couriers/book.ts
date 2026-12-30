@@ -12,8 +12,11 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   }
 
   try {
-    const { orderId, provider } = await request.json();
-    if (!orderId || !['steadfast', 'pathao', 'manual'].includes(provider)) {
+    const { orderId, provider } = await request.json<{
+      orderId?: string;
+      provider?: 'steadfast' | 'pathao' | 'manual';
+    }>();
+    if (!orderId || !provider || !['steadfast', 'pathao', 'manual'].includes(provider)) {
       return new Response(JSON.stringify({ error: 'Valid orderId and provider required' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
@@ -70,8 +73,11 @@ export const POST: APIRoute = async ({ request, cookies }) => {
             note: order.order_notes || 'NAZRAT Boutique Parcel',
           }),
         });
-        const data = await res.json();
-        rawResponse = data;
+        const data = await res.json<{
+          message?: string;
+          consignment?: { consignment_id?: string | number; tracking_code?: string | number };
+        }>();
+        rawResponse = { ...data };
         if (!res.ok || !data?.consignment?.consignment_id) {
           throw new Error(data?.message || 'Steadfast booking failed');
         }
@@ -107,8 +113,11 @@ export const POST: APIRoute = async ({ request, cookies }) => {
             amount_to_collect: codAmount,
           }),
         });
-        const data = await res.json();
-        rawResponse = data;
+        const data = await res.json<{
+          message?: string;
+          data?: { consignment_id?: string | number; delivery_fee?: number | string };
+        }>();
+        rawResponse = { ...data };
         if (!res.ok || !data?.data?.consignment_id) {
           throw new Error(data?.message || 'Pathao booking failed');
         }

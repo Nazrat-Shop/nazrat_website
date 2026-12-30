@@ -11,7 +11,23 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   }
 
   try {
-    const body = await request.json();
+    const body = await request.json<{
+      items?: Array<Record<string, string | number | boolean | null | undefined> & { product_id?: string }>;
+      full_name?: string;
+      phone?: string;
+      email?: string | null;
+      address?: string;
+      district?: string;
+      city?: string;
+      division?: string;
+      area?: string;
+      delivery_zone?: string;
+      shipping_fee?: number;
+      coupon_code?: string | null;
+      order_notes?: string;
+      payment_method?: string;
+      include_vat?: boolean;
+    }>();
     const sb = getServerAdminClient();
 
     const { data, error } = await sb.rpc('create_order_atomic', {
@@ -40,7 +56,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       throw new Error(error?.message || 'POS order creation failed');
     }
 
-    const productIds = (body.items || []).map((i: any) => String(i.product_id));
+    const productIds = (body.items || []).map((i) => String(i.product_id));
     await Promise.all([
       sb.from('audit_logs').insert({
         admin_id: session.user.id,

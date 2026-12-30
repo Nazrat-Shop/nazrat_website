@@ -7,7 +7,9 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 
 export const POST: APIRoute = async ({ request }) => {
   try {
-    const body = await request.json().catch(() => ({}));
+    const body = await request.json<{ orderId?: string; email?: string }>().catch(
+      (): { orderId?: string; email?: string } => ({})
+    );
     const orderId = String(body?.orderId || '').trim();
     const email = String(body?.email || '').trim().toLowerCase();
 

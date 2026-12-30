@@ -1,92 +1,62 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { NAZRAT_CONFIG } from '../config/nazrat.generated';
 
-// Purely static content — prerender to static HTML for instant CDN delivery
 export const prerender = true;
+const { shipping, brand, legal } = NAZRAT_CONFIG;
 ---
 
-<Layout title="Delivery Partner & Shipping | NAZRAT">
-  <!-- Hero Banner -->
+<Layout title={`Delivery & Shipping | ${brand.name}`}>
   <div class="bg-brand-forest text-white py-16 px-4 text-center">
-    <h1 class="text-4xl md:text-5xl font-serif mb-3 tracking-wide">Shipping & Delivery</h1>
-    <p class="text-brand-gold tracking-widest uppercase text-xs">Our Logistics & Delivery Policies</p>
+    <h1 class="text-4xl md:text-5xl font-serif mb-3 tracking-wide">Shipping &amp; Delivery</h1>
+    <p class="text-brand-gold tracking-widest uppercase text-xs">ডেলিভারি ও শিপিং নীতিমালা • Bangladesh Digital Commerce Guidelines</p>
   </div>
 
-  <div class="container mx-auto px-4 py-16 max-w-4xl">
-    <div class="space-y-12">
-      
-      <!-- Delivery Timelines & Charges -->
-      <section class="border-b border-gray-100 pb-12">
-        <h2 class="text-2xl font-serif text-brand-forest mb-6">Delivery Timelines & Charges</h2>
-        <p class="text-gray-600 font-light leading-relaxed mb-6">
-          To ensure your luxury pieces reach you in pristine condition, we operate a highly specialized and secure logistics network across Bangladesh.
-        </p>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="bg-gray-50 p-6 rounded-sm border border-gray-100">
-            <h3 class="font-bold text-gray-900 uppercase tracking-widest text-xs mb-3">Inside Dhaka</h3>
-            <p class="text-brand-forest text-2xl font-semibold mb-2">৳ 80</p>
-            <p class="text-gray-500 text-xs font-light mb-4">Flat rate for delivery within Dhaka Metropolitan area.</p>
-            <div class="flex items-center gap-2 text-xs text-gray-700">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-brand-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              Timeframe: 24 - 48 Hours
-            </div>
-          </div>
-          
-          <div class="bg-gray-50 p-6 rounded-sm border border-gray-100">
-            <h3 class="font-bold text-gray-900 uppercase tracking-widest text-xs mb-3">Outside Dhaka</h3>
-            <p class="text-brand-forest text-2xl font-semibold mb-2">৳ 150</p>
-            <p class="text-gray-500 text-xs font-light mb-4">Flat rate for nationwide delivery outside Dhaka.</p>
-            <div class="flex items-center gap-2 text-xs text-gray-700">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-brand-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              Timeframe: 3 - 5 Business Days
-            </div>
-          </div>
-        </div>
-      </section>
+  <div class="container mx-auto px-4 py-16 max-w-4xl space-y-10 text-sm text-gray-700 leading-relaxed">
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="bg-brand-cream border border-brand-gold/25 rounded-xl p-5">
+        <h2 class="font-bold text-brand-forest uppercase tracking-wider text-xs">Dhaka Metro / ঢাকা মেট্রো</h2>
+        <p class="text-2xl font-serif font-bold text-brand-obsidian mt-2 tabular-nums">৳ {shipping.dhakaMetro}</p>
+        <p class="text-xs text-gray-600 mt-1">Delivery within 5 days (typically 24–48 hrs).</p>
+      </div>
+      <div class="bg-brand-cream border border-brand-gold/25 rounded-xl p-5">
+        <h2 class="font-bold text-brand-forest uppercase tracking-wider text-xs">Dhaka Sub-Area / ঢাকা সাব-এরিয়া</h2>
+        <p class="text-2xl font-serif font-bold text-brand-obsidian mt-2 tabular-nums">৳ {shipping.dhakaSub}</p>
+        <p class="text-xs text-gray-600 mt-1">Savar, Keraniganj, Gazipur, Narayanganj.</p>
+      </div>
+      <div class="bg-brand-cream border border-brand-gold/25 rounded-xl p-5">
+        <h2 class="font-bold text-brand-forest uppercase tracking-wider text-xs">Outside Dhaka / ঢাকার বাইরে</h2>
+        <p class="text-2xl font-serif font-bold text-brand-obsidian mt-2 tabular-nums">৳ {shipping.outsideDhaka}</p>
+        <p class="text-xs text-gray-600 mt-1">Nationwide delivery within 10 days (typically 3–5 days).</p>
+      </div>
+    </section>
 
-      <!-- Logistics Partners -->
-      <section class="border-b border-gray-100 pb-12">
-        <h2 class="text-2xl font-serif text-brand-forest mb-6">Our Delivery Partners</h2>
-        <p class="text-gray-600 font-light leading-relaxed mb-6">
-          We partner with Bangladesh’s leading courier and third-party logistics (3PL) companies to guarantee safe, swift, and reliable handling of your orders.
-        </p>
-        
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-          <div class="p-6 border border-gray-100 rounded bg-white shadow-sm flex flex-col justify-center items-center">
-            <div class="h-10 text-brand-forest font-serif font-bold text-lg flex items-center justify-center">Pathao Delivery</div>
-            <p class="text-[10px] text-gray-400 uppercase tracking-widest mt-2">Primary Partner</p>
-          </div>
-          <div class="p-6 border border-gray-100 rounded bg-white shadow-sm flex flex-col justify-center items-center">
-            <div class="h-10 text-brand-forest font-serif font-bold text-lg flex items-center justify-center">Steadfast Courier</div>
-            <p class="text-[10px] text-gray-400 uppercase tracking-widest mt-2">Nationwide Coverage</p>
-          </div>
-          <div class="p-6 border border-gray-100 rounded bg-white shadow-sm flex flex-col justify-center items-center">
-            <div class="h-10 text-brand-forest font-serif font-bold text-lg flex items-center justify-center">RedX Logistics</div>
-            <p class="text-[10px] text-gray-400 uppercase tracking-widest mt-2">Suburban & Rural</p>
-          </div>
-          <div class="p-6 border border-gray-100 rounded bg-white shadow-sm flex flex-col justify-center items-center">
-            <div class="h-10 text-brand-forest font-serif font-bold text-lg flex items-center justify-center">Paperfly</div>
-            <p class="text-[10px] text-gray-400 uppercase tracking-widest mt-2">Alternate Partner</p>
-          </div>
-        </div>
-      </section>
+    <section class="space-y-3 border-b border-gray-200 pb-8">
+      <h2 class="text-2xl font-serif text-brand-forest">Courier Handoff &amp; Delivery Commitments</h2>
+      <ul class="list-disc pl-6 space-y-2">
+        <li><strong>Free Delivery:</strong> Complimentary delivery on orders of <strong>৳ {shipping.freeDeliveryThreshold.toLocaleString()}</strong> or more.</li>
+        <li><strong>48-Hour Courier Handoff:</strong> All confirmed paid orders are handed over to Steadfast / Pathao within <strong>48 hours</strong>.</li>
+        <li><strong>Delivery Window:</strong> Maximum <strong>5 days</strong> (same city) and <strong>10 days</strong> (nationwide) after courier handoff.</li>
+        <li><strong>10% Advance Cap:</strong> If an item cannot be handed to the courier within 48 hours, we never request more than <strong>10% advance</strong>.</li>
+        <li><strong>Unfulfillable Orders:</strong> If an order cannot be fulfilled, we notify you within <strong>48 hours</strong> and refund any prepaid amount within <strong>72 hours</strong>.</li>
+      </ul>
+    </section>
 
-      <!-- Order Tracking -->
-      <section>
-        <h2 class="text-2xl font-serif text-brand-forest mb-4">How to Track Your Order</h2>
-        <p class="text-gray-600 font-light leading-relaxed mb-4">
-          Once your order has been dispatched, you will receive an SMS notification from our system with a unique tracking code and a direct tracking link provided by our courier partner.
-        </p>
-        <p class="text-gray-600 font-light leading-relaxed">
-          If you have any queries regarding your shipment, you can reach out directly to our Customer Care team with your **Order ID** via email or social media messaging.
-        </p>
-      </section>
+    <section class="space-y-3 border-b border-gray-200 pb-8">
+      <h2 class="text-2xl font-serif text-brand-forest">ডেলিভারি প্রতিশ্রুতি (বাংলা)</h2>
+      <ul class="list-disc pl-6 space-y-2">
+        <li><strong>৳ {shipping.freeDeliveryThreshold.toLocaleString()}</strong> বা ততোধিক অর্ডারে ডেলিভারি সম্পূর্ণ ফ্রি।</li>
+        <li>অর্ডার নিশ্চিত ও পেমেন্ট যাচাইয়ের <strong>৪৮ ঘণ্টার মধ্যে</strong> কুরিয়ারে (Steadfast / Pathao) হস্তান্তর করা হয়।</li>
+        <li>একই শহরে সর্বোচ্চ <strong>৫ দিন</strong> এবং সারাদেশে সর্বোচ্চ <strong>১০ দিনের</strong> মধ্যে ডেলিভারি সম্পন্ন হয়।</li>
+        <li>৪৮ ঘণ্টার মধ্যে কুরিয়ারে হস্তান্তর সম্ভব না হলে সর্বোচ্চ <strong>১০% অগ্রিম</strong> গ্রহণ করা হবে।</li>
+        <li>অর্ডার সরবরাহ করা সম্ভব না হলে <strong>৪৮ ঘণ্টার মধ্যে</strong> জানানো হবে এবং <strong>৭২ ঘণ্টার মধ্যে</strong> টাকা ফেরত দেওয়া হবে।</li>
+      </ul>
+    </section>
 
-    </div>
+    <section class="bg-brand-champagne/60 border border-brand-gold/30 rounded-xl p-6 space-y-1 text-xs">
+      <p class="font-bold text-brand-forest uppercase tracking-wider">Responsible Complaint Officer / অভিযোগ নিষ্পত্তি কর্মকর্তা</p>
+      <p><strong>{legal.complaintOfficerName}</strong> • Phone/WhatsApp: <a href={`tel:${legal.complaintOfficerPhone}`} class="underline">{legal.complaintOfficerPhone}</a> • Email: <a href={`mailto:${legal.complaintOfficerEmail}`} class="underline">{legal.complaintOfficerEmail}</a></p>
+      <p class="text-gray-600">All customer complaints receive an official response and remedy within <strong>72 hours</strong>.</p>
+    </section>
   </div>
 </Layout>

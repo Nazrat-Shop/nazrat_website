@@ -1,61 +1,39 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { NAZRAT_CONFIG } from '../config/nazrat.generated';
 
-// Purely static content — prerender to static HTML for instant CDN delivery
 export const prerender = true;
+const { brand, legal } = NAZRAT_CONFIG;
 ---
 
-<Layout title="Terms & Conditions | NAZRAT">
-  <!-- Hero Banner -->
+<Layout title={`Terms & Conditions | ${brand.name}`}>
   <div class="bg-brand-forest text-white py-16 px-4 text-center">
-    <h1 class="text-4xl md:text-5xl font-serif mb-3 tracking-wide">Terms & Conditions</h1>
-    <p class="text-brand-gold tracking-widest uppercase text-xs">The Agreement & Rules of the Boutique</p>
+    <h1 class="text-4xl md:text-5xl font-serif mb-3 tracking-wide">Terms &amp; Conditions</h1>
+    <p class="text-brand-gold tracking-widest uppercase text-xs">শর্তাবলি ও ব্যবহারের নিয়মাবলি</p>
   </div>
 
-  <div class="container mx-auto px-4 py-16 max-w-3xl">
-    <div class="prose prose-slate leading-relaxed font-light text-gray-700 space-y-8">
-      
-      <div>
-        <h2 class="text-2xl font-serif text-brand-forest mb-4">1. Agreement of Service</h2>
-        <p>
-          By accessing or using the NAZRAT boutique platform, you agree to comply with and be bound by these Terms and Conditions. Please review them carefully before placing an order or registering an account.
-        </p>
-      </div>
+  <div class="container mx-auto px-4 py-16 max-w-3xl space-y-8 text-sm text-gray-700 leading-relaxed">
+    <section class="space-y-3 border-b border-gray-200 pb-6">
+      <h2 class="text-2xl font-serif text-brand-forest">Merchant Disclosure &amp; Order Terms</h2>
+      <p><strong>Store:</strong> {brand.name} ({brand.storeAddress})</p>
+      <p><strong>DBID:</strong> {legal.dbidNumber || 'DBID Application in Progress'} {legal.tradeLicenseNumber ? `• Trade License: ${legal.tradeLicenseNumber}` : ''}</p>
+      <ul class="list-disc pl-6 space-y-2 mt-3">
+        <li>All prices are displayed transparently in BDT (৳) with itemized delivery charges shown before confirming checkout.</li>
+        <li>Manual bKash TrxID payments are manually verified against our merchant statement; duplicate or fabricated TrxIDs are automatically cancelled.</li>
+        <li>Orders are handed to courier within <strong>48 hours</strong> (5-day same-city / 10-day nationwide delivery window). Advance cap is <strong>10%</strong> if handoff exceeds 48 hours.</li>
+        <li>Unfulfillable orders receive notice within <strong>48 hours</strong> and refund within <strong>72 hours</strong>; delayed paid orders are refunded within <strong>10 days</strong> via the original payment channel.</li>
+        <li>Reviews may only be submitted by verified buyers; staff/owner self-reviews and unauthorized deletions are prohibited.</li>
+      </ul>
+    </section>
 
-      <div>
-        <h2 class="text-2xl font-serif text-brand-forest mb-4">2. Product Dimensions & Pricing</h2>
-        <p>
-          We specialize in premium, luxury unstitched fabrics. Product descriptions represent weave, material, and approximate measurements. All prices are listed in Bangladeshi Taka (BDT) and are subject to change without notice. VAT is calculated dynamically at checkout (5%).
-        </p>
-      </div>
-
-      <div>
-        <h2 class="text-2xl font-serif text-brand-forest mb-4">3. Orders, Cancellation & Payments</h2>
-        <p>
-          Orders can be paid via cash upon delivery (COD) or mobile banking transfers (bKash). We reserve the right to cancel orders if the shipping information is incomplete, if the client cannot be reached by phone for verification, or in cases of pricing inaccuracies.
-        </p>
-      </div>
-
-      <div>
-        <h2 class="text-2xl font-serif text-brand-forest mb-4">4. Exchange & Returns</h2>
-        <p>
-          Since our inventory consists of high-fashion unstitched clothing and delicate materials:
-        </p>
-        <ul class="list-disc pl-6 space-y-2 mt-3">
-          <li>Exchanges are only accepted within <strong>7 days</strong> of delivery.</li>
-          <li>The fabric <strong>must not be cut, stitched, washed, or altered</strong> in any manner.</li>
-          <li>All original labels, product packaging, and payment receipt tags must be intact.</li>
-          <li>Exchange shipping fees are the responsibility of the client unless the item delivered was damaged or incorrect.</li>
-        </ul>
-      </div>
-
-      <div>
-        <h2 class="text-2xl font-serif text-brand-forest mb-4">5. Loyalty Program Terms</h2>
-        <p>
-          Loyalty tier rewards and checkout points (Trendsetter, Luxe, Style Icon, Ambassador) are non-transferable and have no cash value. Coupons cannot be stacked on promotional discounts or sale campaigns.
-        </p>
-      </div>
-
-    </div>
+    <section class="space-y-3">
+      <h2 class="text-2xl font-serif text-brand-forest">শর্তাবলি (বাংলা)</h2>
+      <p><strong>প্রতিষ্ঠান:</strong> {brand.name} ({brand.storeAddress})</p>
+      <ul class="list-disc pl-6 space-y-2">
+        <li>সকল মূল্য বাংলাদেশি টাকায় (৳) প্রদর্শিত এবং অর্ডার নিশ্চিত করার আগেই ডেলিভারি চার্জসহ চূড়ান্ত মূল্য দেখানো হয়।</li>
+        <li>ম্যানুয়াল বিকাশ TrxID আমাদের স্টেটমেন্টের সাথে যাচাই করা হয়; ভুয়া বা ডুপ্লিকেট TrxID বাতিল হিসেবে গণ্য হবে।</li>
+        <li>অভিযোগ নিষ্পত্তি কর্মকর্তা: <strong>{legal.complaintOfficerName}</strong> ({legal.complaintOfficerPhone} / {legal.complaintOfficerEmail}) — <strong>৭২ ঘণ্টার মধ্যে</strong> সমাধানের প্রতিশ্রুতি।</li>
+      </ul>
+    </section>
   </div>
 </Layout>

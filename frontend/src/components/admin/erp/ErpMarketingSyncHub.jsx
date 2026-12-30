@@ -109,11 +109,11 @@ export default function ErpMarketingSyncHub({
         </form>
       </div>
 
-      {/* Live Inventory Feed for n8n / Ads */}
+      {/* Live Inventory Feed for Ads & Catalog XML */}
       <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
         <div className="flex justify-between items-center mb-4">
           <div>
-            <h2 className="text-lg font-serif text-gray-100">n8n / Ad Inventory Feed</h2>
+            <h2 className="text-lg font-serif text-gray-100">Ad &amp; Catalog Inventory Feed</h2>
             <p className="text-xs text-gray-400">Prevents automated campaigns from promoting `stock = 0` SKUs.</p>
           </div>
           <button

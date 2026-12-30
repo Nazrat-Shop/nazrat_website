@@ -1,67 +1,80 @@
 // Pure image-URL helpers — intentionally free of any Supabase client import.
-// Keeping these separate from `lib/supabase.ts` stops the @supabase/supabase-js
-// SDK from being pulled into client bundles that only need URL transforms
-// (product cards, homepage sliders, etc.).
+// Single Media Pipeline: Cloudflare R2 originals (`PUBLIC_R2_PUBLIC_URL`) +
+// ImageKit optimizer (`PUBLIC_IMAGEKIT_URL_ENDPOINT`, preferred) with clean
+// fallbacks to Cloudinary, Unsplash, or Supabase Storage AVIF transforms.
 
-const cloudinaryCloudName = import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME;
-const r2PublicUrl = (import.meta.env.PUBLIC_R2_PUBLIC_URL || '').replace(/\/$/, '');
+import { NAZRAT_CONFIG } from '../config/nazrat.generated';
+
+const getR2Base = (): string =>
+  (import.meta.env.PUBLIC_R2_PUBLIC_URL || NAZRAT_CONFIG.publicKeys.r2PublicUrl || '').replace(/\/$/, '');
+
+const getImageKitBase = (): string =>
+  (import.meta.env.PUBLIC_IMAGEKIT_URL_ENDPOINT || NAZRAT_CONFIG.publicKeys.imagekitUrlEndpoint || '').replace(/\/$/, '');
+
+const getCloudinaryName = (): string =>
+  import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME || NAZRAT_CONFIG.publicKeys.cloudinaryCloudName || '';
 
 /**
- * Helper to get a sized and format-optimized image URL.
- * Prefers Cloudflare R2 custom domain routing when `PUBLIC_R2_PUBLIC_URL` is
- * configured for relative/R2-hosted media paths, otherwise routes through
- * Cloudinary if configured, or falls back to Unsplash/Supabase transforms.
+ * Helper to get a sized and format-optimized image URL (< 150 KB WebP/AVIF target).
  */
 export function getOptimizedImage(url: string | null | undefined, width = 600): string {
   if (!url) {
-    url = 'https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?q=80&w=600&auto=format&fit=crop';
+    return '/logo/og-default.webp';
   }
 
-  // Optional Cloudflare R2 custom domain routing (preserves absolute external URLs)
-  if (r2PublicUrl) {
-    if (url.startsWith('r2://')) {
-      return `${r2PublicUrl}/${url.slice('r2://'.length).replace(/^\/+/, '')}`;
-    }
-    if (url.startsWith('/media/')) {
-      return `${r2PublicUrl}${url}`;
-    }
-    if (url.startsWith(r2PublicUrl)) {
-      return url;
+  let sourceUrl = url;
+  const r2Base = getR2Base();
+  const imageKitBase = getImageKitBase();
+  const cloudinaryName = getCloudinaryName();
+
+  // 1. Resolve R2-hosted originals
+  if (r2Base) {
+    if (sourceUrl.startsWith('r2://')) {
+      sourceUrl = `${r2Base}/${sourceUrl.slice('r2://'.length).replace(/^\/+/, '')}`;
+    } else if (sourceUrl.startsWith('/media/')) {
+      sourceUrl = `${r2Base}${sourceUrl}`;
     }
   }
 
-  // If Cloudinary is configured, use its fetch API for external images
-  if (cloudinaryCloudName && cloudinaryCloudName !== 'YOUR_CLOUDINARY_CLOUD_NAME_HERE') {
-    const cloudinaryBase = `https://res.cloudinary.com/${cloudinaryCloudName}/image/fetch/f_auto,q_auto,w_${width},c_fill/`;
-    return `${cloudinaryBase}${url}`;
+  // Keep local static assets untouched
+  if (sourceUrl.startsWith('/logo/') || sourceUrl.startsWith('/_astro/')) {
+    return sourceUrl;
   }
 
-  // --- Fallbacks if R2/Cloudinary are not configured ---
+  // 2. Preferred optimizer: ImageKit
+  if (imageKitBase && !imageKitBase.includes('your-imagekit')) {
+    const cleanSrc = sourceUrl.startsWith(imageKitBase) ? sourceUrl : encodeURI(sourceUrl);
+    if (sourceUrl.startsWith(imageKitBase)) {
+      const sep = sourceUrl.includes('?') ? '&' : '?';
+      return `${sourceUrl}${sep}tr=w-${width},q-80,f-auto`;
+    }
+    return `${imageKitBase}/tr:w-${width},q-80,f-auto/${cleanSrc}`;
+  }
 
-  // Unsplash Optimization
-  if (url.includes('images.unsplash.com')) {
-    const baseUrl = url.split('?')[0];
-    const sigMatch = url.match(/sig=\d+/);
+  // 3. Optional fallback: Cloudinary Fetch API
+  if (cloudinaryName && cloudinaryName !== 'YOUR_CLOUDINARY_CLOUD_NAME_HERE' && !cloudinaryName.includes('your-cloud')) {
+    return `https://res.cloudinary.com/${cloudinaryName}/image/fetch/f_auto,q_auto,w_${width},c_fill/${sourceUrl}`;
+  }
+
+  // 4. Direct Unsplash Optimization
+  if (sourceUrl.includes('images.unsplash.com')) {
+    const baseUrl = sourceUrl.split('?')[0];
+    const sigMatch = sourceUrl.match(/sig=\d+/);
     const sigStr = sigMatch ? `&${sigMatch[0]}` : '';
     return `${baseUrl}?q=80&w=${width}&auto=format&fit=crop${sigStr}`;
   }
 
-  // Supabase Storage Image Transformation
-  if (url.includes('/storage/v1/object/public/')) {
+  // 5. Supabase Storage Image Transformation
+  if (sourceUrl.includes('/storage/v1/object/public/')) {
     return (
-      url.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/') +
+      sourceUrl.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/') +
       `?width=${width}&resize=cover&quality=80&format=avif`
     );
   }
 
-  return url;
+  return sourceUrl;
 }
 
-/**
- * Build a Supabase image-transformation URL from a bucket + path.
- * If a real Supabase client is needed for signed URLs, call this from a
- * server context that imports the client explicitly.
- */
 export function getOptimizedImageUrl(
   supabaseUrl: string,
   bucket: string,

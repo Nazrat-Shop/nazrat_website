@@ -4,8 +4,9 @@ import { cartItems, removeCartItem, updateCartItemQuantity, addCartItem } from '
 import { isCartOpen, closeCart } from '../store/uiStore';
 import { useFocusTrap } from '../lib/useFocusTrap';
 import { toast } from 'sonner';
-import { Plus, ShoppingBag, Sparkles, X, ShieldCheck } from 'lucide-react';
+import { Plus, Sparkles, X, ShieldCheck } from 'lucide-react';
 import { trackEvent } from '../lib/tracker';
+import { NAZRAT_CONFIG } from '../config/nazrat.generated';
 
 // Helper to safely parse price
 const parsePrice = (price) => {
@@ -58,13 +59,13 @@ export default function CartDrawer() {
     return sum + (itemPrice * (item?.quantity || 0));
   }, 0);
 
-  const freeShippingThreshold = 5000;
+  const freeShippingThreshold = NAZRAT_CONFIG.shipping.freeDeliveryThreshold || 3000;
   const amountToFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
   const isFreeShipping = subtotal >= freeShippingThreshold;
 
-  // Delivery is city-based and finalized at checkout (Dhaka ৳80 / outside ৳150).
-  const deliveryCharge = isFreeShipping ? 0 : (subtotal > 0 ? 80 : 0);
-  const vat = Math.round(subtotal * 0.05);
+  // Delivery is city-based and finalized at checkout (Dhaka Metro ৳80 / Sub ৳120 / Outside ৳150).
+  const deliveryCharge = isFreeShipping ? 0 : (subtotal > 0 ? NAZRAT_CONFIG.shipping.dhakaMetro : 0);
+  const vat = 0;
   const giftWrapCharge = isGiftWrap ? 150 : 0;
   const totalAmount = subtotal + deliveryCharge + vat + giftWrapCharge;
 
@@ -343,10 +344,12 @@ export default function CartDrawer() {
                 <span>Subtotal</span>
                 <span className="text-gray-900 font-bold tabular-nums">৳ {subtotal.toLocaleString()}</span>
               </div>
-              <div className="flex justify-between text-[11px] tracking-widest uppercase text-gray-600">
-                <span>VAT (5% Included)</span>
-                <span className="text-gray-900 font-bold tabular-nums">৳ {vat.toLocaleString()}</span>
-              </div>
+              {vat > 0 && (
+                <div className="flex justify-between text-[11px] tracking-widest uppercase text-gray-600">
+                  <span>VAT (5% Included)</span>
+                  <span className="text-gray-900 font-bold tabular-nums">৳ {vat.toLocaleString()}</span>
+                </div>
+              )}
               <div className="flex justify-between text-[11px] tracking-widest uppercase text-gray-600">
                 <span>Delivery</span>
                 <span className="text-brand-forest font-bold tabular-nums">
@@ -367,6 +370,10 @@ export default function CartDrawer() {
               </div>
             </div>
             
+            <div className="mb-4 px-3 py-2 rounded-xl bg-brand-champagne/70 border border-brand-gold/30 text-[11px] text-brand-forest-deep font-medium flex items-center gap-2">
+              <Sparkles className="w-3.5 h-3.5 text-brand-gold shrink-0" />
+              <span>{NAZRAT_CONFIG.shipping.prepaidIncentiveLabel}</span>
+            </div>
             <a href="/checkout" className="btn-luxe w-full shadow-luxe-lg">
               Proceed to Secure Checkout
             </a>

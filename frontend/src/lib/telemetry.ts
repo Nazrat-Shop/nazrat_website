@@ -220,8 +220,20 @@ export function flushTelemetry(): void {
   }
 }
 
+function hasAnalyticsConsent(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const raw = readCookie('nazrat_consent') || localStorage.getItem('nazrat-consent-v1');
+    if (!raw) return false;
+    return JSON.parse(raw)?.a === 1;
+  } catch {
+    return false;
+  }
+}
+
 function enqueue(ev: TelemetryEventInput, immediate = false): void {
   if (typeof window === 'undefined') return;
+  if (!hasAnalyticsConsent()) return;
 
   if (!lifecycleHooked) {
     lifecycleHooked = true;

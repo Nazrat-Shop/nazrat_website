@@ -8,7 +8,7 @@ const defaultSlides = [
   {
     id: 1,
     type: 'banner',
-    image: 'https://images.unsplash.com/photo-1550614000-4b9e782a20b0?q=80&w=2000&auto=format&fit=crop',
+    image: 'https://images.unsplash.com/photo-1589810635657-232948472d98?q=80&w=2000&auto=format&fit=crop',
     link: '/products',
     alt: 'Summer Collection'
   },

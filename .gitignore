@@ -45,3 +45,8 @@ frontend/test-results/
 .env.production
 .dev.vars
 frontend/.dev.vars
+nazrat.config.env
+
+# Encrypted DB Backups
+*.sql.gz
+*.sql.gz.enc

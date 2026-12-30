@@ -1,5 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
 import { dispatchOrderReceiptEmail } from "../_shared/receiptEmail.ts";
 import { sendMetaPurchaseEvent } from "../_shared/metaCapi.ts";
 
@@ -97,7 +96,7 @@ async function createBkashPayment(orderId: string, amount: number, currency: str
   return data.bkashURL as string;
 }
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: getCorsHeaders(req) });
   }
@@ -115,6 +114,9 @@ serve(async (req) => {
       couponCode,
       userId,
       currency,
+      idempotencyKey,
+      paymentTrxId,
+      paymentSenderNumber,
     } = await req.json();
 
     if (!cartItems || !Array.isArray(cartItems) || cartItems.length === 0) {
@@ -124,7 +126,19 @@ serve(async (req) => {
       throw new Error("Shipping form data is required.");
     }
 
-    const paymentMethod = formData.paymentMethod === "bkash" ? "bkash" : "cod";
+    const bkashMode = (Deno.env.get("BKASH_MODE") || "manual_trx").toLowerCase();
+    const rawMethod = String(formData.paymentMethod || "cod").toLowerCase();
+    const paymentMethod = rawMethod === "bkash" && bkashMode === "manual_trx" ? "bkash_manual" : rawMethod === "bkash_manual" ? "bkash_manual" : rawMethod === "bkash" ? "bkash" : "cod";
+
+    if (paymentMethod === "bkash_manual") {
+      const cleanedTrx = String(paymentTrxId || "").trim().toUpperCase();
+      if (!/^[A-Z0-9]{8,14}$/.test(cleanedTrx)) {
+        return new Response(
+          JSON.stringify({ error: "Invalid bKash TrxID format (expected 8-14 alphanumeric characters)." }),
+          { headers: { ...getCorsHeaders(req), "Content-Type": "application/json" }, status: 400 },
+        );
+      }
+    }
 
     // Derive authenticated user from JWT if present (falls back to provided userId only when service/guest)
     let resolvedUserId: string | null = userId || null;
@@ -158,6 +172,9 @@ serve(async (req) => {
       postal_code: formData.postalCode || null,
       order_notes: formData.orderNotes || formData.notes || null,
       payment_method: paymentMethod,
+      idempotency_key: idempotencyKey || null,
+      payment_trx_id: paymentTrxId ? String(paymentTrxId).trim().toUpperCase() : null,
+      payment_sender_number: paymentSenderNumber || null,
       coupon_code: couponCode || null,
       user_id: resolvedUserId,
       currency: currency || "BDT",

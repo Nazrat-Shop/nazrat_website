@@ -82,49 +82,6 @@ export default function CatalogGrid({
         <div className="sticky top-24 bg-white md:bg-transparent p-4 md:p-0 rounded-md border border-gray-200 md:border-none shadow-md md:shadow-none">
           <h3 className="hidden md:block text-lg font-semibold tracking-wider uppercase mb-6 border-b border-gray-200 pb-2 text-brand-forest">Filters</h3>
           
-          {/* Categories Filter */}
-          <div className="mb-8">
-            <h4 className="text-sm font-semibold mb-3 text-gray-800 tracking-wide uppercase border-b border-gray-100 pb-1">Categories</h4>
-            <ul className="space-y-2 text-sm text-gray-600">
-              <li>
-                <label className="flex items-center cursor-pointer hover:text-brand-forest transition-colors py-1">
-                  <input 
-                    type="radio" 
-                    name="category"
-                    className="mr-2 accent-brand-forest h-4 w-4 cursor-pointer" 
-                    checked={!currentCategory || currentCategory.toLowerCase() === 'all'}
-                    onChange={() => {
-                      window.location.href = '/products';
-                    }}
-                  /> 
-                  All Collections
-                </label>
-              </li>
-              {safeCategories.map(cat => {
-                const isSelected = currentCategory && (
-                  currentCategory.toLowerCase() === cat.slug.toLowerCase() ||
-                  (cat.slug.toLowerCase() === 'selfcare' && (currentCategory.toLowerCase() === 'self-care' || currentCategory.toLowerCase() === 'selfcare'))
-                );
-                return (
-                  <li key={cat.id}>
-                    <label className="flex items-center cursor-pointer hover:text-brand-forest transition-colors py-1">
-                      <input 
-                        type="radio" 
-                        name="category"
-                        className="mr-2 accent-brand-forest h-4 w-4 cursor-pointer" 
-                        checked={isSelected}
-                        onChange={() => {
-                          window.location.href = `/products?category=${encodeURIComponent(cat.slug)}`;
-                        }}
-                      /> 
-                      {cat.title}
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
           {/* Sub Categories Filter */}
           {safeSubCategories.length > 0 && (
             <div className="mb-8">

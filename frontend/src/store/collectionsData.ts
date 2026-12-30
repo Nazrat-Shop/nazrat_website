@@ -26,15 +26,15 @@ export interface CollectionData {
 
 // Reusable high-quality images for mocking
 const images = {
-  traditional: 'https://images.unsplash.com/photo-1610419363520-21a1f0a2ba89?q=80&w=800&auto=format&fit=crop',
-  fusion: 'https://images.unsplash.com/photo-1583391733975-c9a929112443?q=80&w=800&auto=format&fit=crop',
-  modest: 'https://images.unsplash.com/photo-1512413914564-16e7884d59bc?q=80&w=800&auto=format&fit=crop',
+  traditional: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?q=80&w=800&auto=format&fit=crop',
+  fusion: 'https://images.unsplash.com/photo-1589810635657-232948472d98?q=80&w=800&auto=format&fit=crop',
+  modest: 'https://images.unsplash.com/photo-1605763240000-7e93b172d754?q=80&w=800&auto=format&fit=crop',
   bottoms: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?q=80&w=800&auto=format&fit=crop',
-  essentials: 'https://images.unsplash.com/photo-1594035910387-fea477274976?q=80&w=800&auto=format&fit=crop',
-  jewellery: 'https://images.unsplash.com/photo-1599643478514-4a4208a0d4c6?q=80&w=800&auto=format&fit=crop',
+  essentials: 'https://images.unsplash.com/photo-1509319117193-57bab727e09d?q=80&w=800&auto=format&fit=crop',
+  jewellery: 'https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?q=80&w=800&auto=format&fit=crop',
   shoes: 'https://images.unsplash.com/photo-1603487742131-4160ec999306?q=80&w=800&auto=format&fit=crop',
   bags: 'https://images.unsplash.com/photo-1584916201218-f4242ceb4809?q=80&w=800&auto=format&fit=crop',
-  fragrance: 'https://images.unsplash.com/photo-1592945403244-3281434ebaf1?q=80&w=800&auto=format&fit=crop',
+  fragrance: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?q=80&w=800&auto=format&fit=crop',
   skincare: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?q=80&w=800&auto=format&fit=crop',
   makeup: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?q=80&w=800&auto=format&fit=crop'
 };

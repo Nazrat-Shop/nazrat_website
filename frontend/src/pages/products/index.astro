@@ -5,16 +5,16 @@ import { supabase, getOptimizedImage } from '../../lib/supabase';
 import { getCachedData } from '../../lib/redisCache';
 import { PUBLIC_PRODUCT_COLUMNS } from '../../lib/siteData';
 
-// Catalog is query-driven; cache at Cloudflare Edge (5-min s-maxage, 24h SWR).
+// Catalog is query-driven; cache at Cloudflare Edge (5-min s-maxage, 1h SWR).
 export const prerender = false;
 Astro.response.headers.set(
   'Cache-Control',
-  'public, max-age=0, s-maxage=300, stale-while-revalidate=86400'
+  'public, max-age=0, s-maxage=300, stale-while-revalidate=3600'
 );
 
 
 const search = (Astro.url.searchParams.get('q') || Astro.url.searchParams.get('search') || '').trim() || null;
-const category = Astro.url.searchParams.get('category');
+const category: string = 'clothing';
 const subCategory = Astro.url.searchParams.get('sub_category');
 const materialParam = Astro.url.searchParams.get('material');
 const inStockOnly = Astro.url.searchParams.get('in_stock') === 'true';

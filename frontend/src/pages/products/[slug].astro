@@ -13,12 +13,13 @@ import HijabMatcher from '../../components/HijabMatcher.jsx';
 import { supabase } from '../../lib/supabase';
 import { getCachedData } from '../../lib/redisCache';
 import { PUBLIC_PRODUCT_COLUMNS } from '../../lib/siteData';
+import { getOptimizedImage } from '../../lib/image';
 import { Image } from 'astro:assets';
 
 export const prerender = false;
 Astro.response.headers.set(
   'Cache-Control',
-  'public, max-age=0, s-maxage=60, stale-while-revalidate=3600'
+  'public, max-age=0, s-maxage=60, stale-while-revalidate=600'
 );
 
 // Remove getStaticPaths because we're using SSR (output: 'server')
@@ -137,7 +138,7 @@ const product = {
 };
 
 // Fallback texture image for the vertical scrolling gallery mock
-const textureFallback = "https://images.unsplash.com/photo-1584852936952-47e1bf1f8d46?q=80&w=800&auto=format&fit=crop";
+const textureFallback = "https://images.unsplash.com/photo-1605763240000-7e93b172d754?q=80&w=800&auto=format&fit=crop";
 
 const displayImages = product.images && product.images.length > 0
   ? product.images
@@ -242,9 +243,9 @@ const pageTitle = `${product.title} - NAZRAT`;
 // Strip html tags from description if any, and truncate
 const cleanDescription = product.description.replace(/<[^>]*>?/gm, '').substring(0, 160) + '...';
 
-const dynamicOgImage = Astro.url 
-  ? new URL(`/api/og.png?title=${encodeURIComponent(product.title)}&price=${encodeURIComponent(product.price.toString())}&image=${encodeURIComponent(product.imageUrl || '')}`, Astro.url).href 
-  : product.imageUrl;
+const dynamicOgImage = product.imageUrl
+  ? getOptimizedImage(product.imageUrl, 1200)
+  : '/logo/og-default.webp';
 ---
 
 <Layout 
@@ -312,7 +313,6 @@ const dynamicOgImage = Astro.url
                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <span class="text-white text-xs tracking-[0.3em] uppercase font-bold">The Unboxing</span>
             </div>
           </div>
         )}
@@ -340,7 +340,6 @@ const dynamicOgImage = Astro.url
                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span class="text-white text-[10px] tracking-[0.3em] uppercase font-bold">The Unboxing</span>
                   </div>
                 </div>
               ) : (

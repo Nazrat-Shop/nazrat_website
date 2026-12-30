@@ -1,5 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || Deno.env.get("PUBLIC_SUPABASE_URL");
@@ -18,7 +17,7 @@ function escapeHtml(str: unknown): string {
     .replace(/'/g, "&#039;");
 }
 
-serve(async (_req) => {
+Deno.serve(async (_req) => {
   try {
     // Prevent duplicate abandoned-cart emails when Klaviyo owns abandoned-cart flows
     let engine = (Deno.env.get("ABANDONED_CART_ENGINE") || "").toLowerCase();

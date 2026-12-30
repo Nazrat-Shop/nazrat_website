@@ -1,0 +1,10 @@
+{
+  "name": "nazrat-monorepo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "nazrat:setup": "node scripts/nazrat-setup.mjs",
+    "nazrat:check": "node scripts/nazrat-setup.mjs --check",
+    "nazrat:push": "node scripts/nazrat-setup.mjs --all"
+  }
+}

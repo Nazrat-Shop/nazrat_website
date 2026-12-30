@@ -52,7 +52,7 @@ test.describe('Storefront Mascot, Performance & ERP Guardrails', () => {
 
     // Verify OG preview meta tag & no horizontal overflow on desktop and mobile
     const ogImg = await page.locator('meta[property="og:image"]').getAttribute('content');
-    expect(ogImg).toContain('og-preview.png');
+    expect(ogImg).toContain('og-default.webp');
 
     for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
       await page.setViewportSize(vp);

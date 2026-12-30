@@ -157,7 +157,7 @@ export default function ErpIntegrationsHub({
       <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
         <h2 className="text-lg font-serif text-gray-100 mb-1">Scoped ERP API Keys</h2>
         <p className="text-xs text-gray-400 mb-4">
-          Issue SHA-256 hashed keys for external ERPs, n8n, or warehouse connectors (`x-erp-api-key`).
+          Issue SHA-256 hashed keys for external ERPs or warehouse connectors (`x-erp-api-key`).
         </p>
 
         {newRawKey && (
@@ -173,7 +173,7 @@ export default function ErpIntegrationsHub({
             required
             value={keyName}
             onChange={(e) => setKeyName(e.target.value)}
-            placeholder="Connector name (e.g. Tally / n8n)"
+            placeholder="Connector name (e.g. Tally / Warehouse)"
             className="bg-gray-950 border border-gray-700 rounded px-3 py-2 text-sm text-gray-200"
           />
           <div className="flex flex-wrap gap-2 items-center">

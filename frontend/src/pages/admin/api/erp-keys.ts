@@ -11,7 +11,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   }
 
   try {
-    const { action, name, scopes, id } = await request.json();
+    const { action, name, scopes, id } = await request.json<{
+      action?: string;
+      name?: string;
+      scopes?: string[];
+      id?: string;
+    }>();
     const sb = getServerAdminClient();
 
     if (action === 'revoke' && id) {

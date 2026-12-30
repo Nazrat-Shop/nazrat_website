@@ -2,13 +2,14 @@
 import Layout from '../../layouts/Layout.astro';
 import { supabase } from '../../lib/supabase';
 import { getCachedData } from '../../lib/redisCache';
+import { getOptimizedImage } from '../../lib/image';
 import { Image } from 'astro:assets';
 
 // Collection landing pages are cacheable content — cache at Cloudflare Edge.
 export const prerender = false;
 Astro.response.headers.set(
   'Cache-Control',
-  'public, max-age=0, s-maxage=300, stale-while-revalidate=86400'
+  'public, max-age=0, s-maxage=300, stale-while-revalidate=3600'
 );
 
 const { path } = Astro.params;
@@ -103,18 +104,18 @@ const getFallbackImage = (itemName: string) => {
   const name = itemName.toLowerCase();
   
   // Groups Fallbacks
-  if (name.includes('traditional') || name.includes('festive')) return 'https://images.unsplash.com/photo-1583391733959-f5b3038b1eb6?q=80&w=800&auto=format&fit=crop';
+  if (name.includes('traditional') || name.includes('festive')) return 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?q=80&w=800&auto=format&fit=crop';
   if (name.includes('western')) return 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800&auto=format&fit=crop';
   if (name.includes('winter')) return 'https://images.unsplash.com/photo-1551537482-f2075a1d41f2?q=80&w=800&auto=format&fit=crop';
   
   // Items Fallbacks
   if (name.includes('saree')) return 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?q=80&w=800&auto=format&fit=crop';
-  if (name.includes('three piece')) return 'https://images.unsplash.com/photo-1583391733959-f5b3038b1eb6?q=80&w=800&auto=format&fit=crop';
-  if (name.includes('kurti') || name.includes('kameez')) return 'https://images.unsplash.com/photo-1583391733975-6b5d92df9a59?q=80&w=800&auto=format&fit=crop';
-  if (name.includes('top')) return 'https://images.unsplash.com/photo-1550614000-4b95d4ed7ed8?q=80&w=800&auto=format&fit=crop';
+  if (name.includes('three piece')) return 'https://images.unsplash.com/photo-1605763240000-7e93b172d754?q=80&w=800&auto=format&fit=crop';
+  if (name.includes('kurti') || name.includes('kameez')) return 'https://images.unsplash.com/photo-1589810635657-232948472d98?q=80&w=800&auto=format&fit=crop';
+  if (name.includes('top')) return 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800&auto=format&fit=crop';
   if (name.includes('pant') || name.includes('bottom')) return 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=800&auto=format&fit=crop';
   if (name.includes('skirt')) return 'https://images.unsplash.com/photo-1582142407894-ec85a1260a46?q=80&w=800&auto=format&fit=crop';
-  if (name.includes('blouse')) return 'https://images.unsplash.com/photo-1603485124018-8798cf0cc195?q=80&w=800&auto=format&fit=crop';
+  if (name.includes('blouse')) return 'https://images.unsplash.com/photo-1509319117193-57bab727e09d?q=80&w=800&auto=format&fit=crop';
   if (name.includes('unstitched')) return 'https://images.unsplash.com/photo-1605763240000-7e93b172d754?q=80&w=800&auto=format&fit=crop';
   
   // Default generic fallback
@@ -146,9 +147,11 @@ const collectionSchema = {
   }
 };
 
-const dynamicOgImage = Astro.url
-  ? new URL(`/api/og.png?title=${encodeURIComponent(pageTitle)}&image=${encodeURIComponent((catData.image_url || getFallbackImage(pageTitle)).split('?')[0])}`, Astro.url).href
-  : (catData.image_url || '/og-preview.png');
+const dynamicOgImage = catData.image_url
+  ? getOptimizedImage(catData.image_url, 1200)
+  : curatedCollection?.image_url
+    ? getOptimizedImage(curatedCollection.image_url, 1200)
+    : '/logo/og-default.webp';
 ---
 
 <Layout title={`${pageTitle} | NAZRAT Collections`} structuredData={collectionSchema} ogImage={dynamicOgImage}>

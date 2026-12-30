@@ -3,7 +3,16 @@ import { dispatchMetaCapiEvent } from '../../lib/metaCapi';
 
 export const POST: APIRoute = async ({ request, cookies }) => {
   try {
-    const body = await request.json();
+    const body = await request.json<{
+      eventName?: 'AddToCart' | 'InitiateCheckout' | 'Purchase' | 'ViewContent';
+      eventId?: string;
+      value?: number;
+      currency?: string;
+      contentIds?: string[];
+      email?: string | null;
+      phone?: string | null;
+      eventSourceUrl?: string;
+    }>();
     const { eventName, eventId, value, currency, contentIds, email, phone, eventSourceUrl } = body || {};
 
     if (!eventName || !['AddToCart', 'InitiateCheckout', 'Purchase', 'ViewContent'].includes(eventName)) {

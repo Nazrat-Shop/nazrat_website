@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { supabase } from '../../lib/supabase';
+import { getOptimizedImage } from '../../lib/image';
 import { marked } from 'marked';
 import { Image } from 'astro:assets';
 
@@ -59,9 +60,9 @@ const structuredData = {
   }
 };
 
-const dynamicOgImage = Astro.url
-  ? new URL(`/api/og.png?title=${encodeURIComponent(post.title)}&image=${encodeURIComponent(post.image_url || '')}`, Astro.url).href
-  : (post.image_url || '/og-preview.png');
+const dynamicOgImage = post.image_url
+  ? getOptimizedImage(post.image_url, 1200)
+  : '/logo/og-default.webp';
 ---
 
 <Layout title={`${post.title} | NAZRAT Editorial`} structuredData={structuredData} ogImage={dynamicOgImage}>

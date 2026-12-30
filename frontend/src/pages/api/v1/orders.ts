@@ -48,7 +48,12 @@ export const PATCH: APIRoute = async ({ request }) => {
   }
 
   try {
-    const body = await request.json();
+    const body = await request.json<{
+      order_id?: string;
+      status?: string;
+      tracking_number?: string | null;
+      courier_name?: string | null;
+    }>();
     const { order_id, status, tracking_number, courier_name } = body;
 
     if (!order_id || !status) {

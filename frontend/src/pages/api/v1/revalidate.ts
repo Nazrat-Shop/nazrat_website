@@ -20,7 +20,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   }
 
   try {
-    const body = await request.json().catch(() => ({}));
+    const body = await request.json<{
+      productIds?: string[];
+      slugs?: string[];
+    }>().catch(
+      (): { productIds?: string[]; slugs?: string[] } => ({})
+    );
     const productIds = Array.isArray(body?.productIds)
       ? body.productIds.map(String)
       : Array.isArray(body?.slugs)

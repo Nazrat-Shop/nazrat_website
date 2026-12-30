@@ -1,3 +1,5 @@
+import { getServerEnv } from './env';
+
 /**
  * Cloudflare Turnstile server-side verification helper.
  * Gracefully degrades to { ok: true, skipped: true } when TURNSTILE_SECRET_KEY
@@ -13,9 +15,7 @@ export async function verifyTurnstileToken(
   token: string | null | undefined,
   remoteIp?: string
 ): Promise<TurnstileResult> {
-  const secret =
-    import.meta.env.TURNSTILE_SECRET_KEY ??
-    (typeof process !== 'undefined' ? process.env.TURNSTILE_SECRET_KEY : undefined);
+  const secret = getServerEnv('TURNSTILE_SECRET_KEY');
 
   if (!secret) {
     return { ok: true, skipped: true };

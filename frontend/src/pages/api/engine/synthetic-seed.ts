@@ -13,7 +13,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   }
 
   try {
-    const body = await request.json().catch(() => ({}));
+    const body = await request.json<{ sessionsCount?: number }>().catch(
+      (): { sessionsCount?: number } => ({})
+    );
     const sessionsCount = Math.max(20, Math.min(500, Number(body?.sessionsCount) || 150));
 
     const sb = getServerAdminClient();

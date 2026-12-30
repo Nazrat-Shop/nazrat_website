@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { getAnnouncementText } from '../../../lib/announcement';
 import { supabase } from '../../../lib/supabase';
 
 // Server-only endpoint that returns public store settings (hero sliders,
@@ -20,7 +21,12 @@ export const GET: APIRoute = async () => {
     });
   }
 
-  return new Response(JSON.stringify(data), {
+  const publicSettings = {
+    ...data,
+    announcement_text: getAnnouncementText(data.announcement_text),
+  };
+
+  return new Response(JSON.stringify(publicSettings), {
     status: 200,
     headers: {
       'Content-Type': 'application/json',

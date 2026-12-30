@@ -3,3 +3,7 @@
 
 /logo/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: private, no-store

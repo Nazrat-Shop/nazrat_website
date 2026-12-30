@@ -14,7 +14,23 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   try {
-    const body = await request.json();
+    const body = await request.json<{
+      products?: Array<{
+        id?: string;
+        sku?: string;
+        title?: string;
+        price?: number | string;
+        stock?: number | string;
+        quantity?: number | string;
+        category?: string;
+        sub_category?: string;
+        description?: string;
+        image_url?: string;
+        cost_price?: number | string;
+        is_new?: boolean;
+        allow_preorder?: boolean;
+      }>;
+    }>();
     const items = Array.isArray(body?.products) ? body.products : [];
     if (items.length === 0) {
       return new Response(JSON.stringify({ error: 'Expected non-empty products array' }), {

@@ -2,12 +2,35 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "nazrat-storefront",
   "main": "@astrojs/cloudflare/entrypoints/server",
-  "compatibility_date": "2026-12-27",
+  "compatibility_date": "2026-12-28",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "binding": "ASSETS",
     "directory": "./dist",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/",
+      "/_image",
+      "/_server-islands/*",
+      "/account",
+      "/account/*",
+      "/admin",
+      "/admin/*",
+      "/api/*",
+      "/blog",
+      "/blog/*",
+      "/checkout",
+      "/checkout/*",
+      "/collections",
+      "/collections/*",
+      "/feeds/*",
+      "/products",
+      "/products/*",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/track-order",
+      "/wishlist"
+    ]
   },
   "placement": {
     "mode": "smart"
@@ -18,8 +41,36 @@
   "routes": [
     { "pattern": "shopnazrat.com", "custom_domain": true },
     { "pattern": "www.shopnazrat.com", "custom_domain": true }
-  ]
-  // Uncomment when bindings are created in Cloudflare Dashboard:
-  // "r2_buckets": [{ "binding": "MEDIA_BUCKET", "bucket_name": "nazrat-media" }],
-  // "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "YOUR_HYPERDRIVE_ID" }]
+  ],
+  "vars": {
+      "PUBLIC_BRAND_NAME": "NAZRAT",
+      "PUBLIC_SITE_URL": "https://shopnazrat.com",
+      "PUBLIC_WHATSAPP_NUMBER": "8801700000000",
+      "PUBLIC_CONTACT_PHONE": "+8801895706191",
+      "PUBLIC_SUPPORT_EMAIL": "care@shopnazrat.com",
+      "PUBLIC_ORDERS_EMAIL": "orders@shopnazrat.com",
+      "PUBLIC_FACEBOOK_URL": "https://facebook.com/shopnazrat",
+      "PUBLIC_INSTAGRAM_URL": "https://instagram.com/shopnazrat",
+      "PUBLIC_TIKTOK_URL": "https://tiktok.com/@shopnazrat",
+      "PUBLIC_STORE_ADDRESS": "Narayanganj & Dhaka, Bangladesh",
+      "PUBLIC_COMPLAINT_OFFICER_NAME": "Nazmul Hasan Nihal",
+      "PUBLIC_COMPLAINT_OFFICER_PHONE": "+8801895706191",
+      "PUBLIC_COMPLAINT_OFFICER_EMAIL": "care@shopnazrat.com",
+      "PUBLIC_SHIPPING_DHAKA_METRO": "80",
+      "PUBLIC_SHIPPING_DHAKA_SUB": "120",
+      "PUBLIC_SHIPPING_OUTSIDE_DHAKA": "150",
+      "PUBLIC_FREE_DELIVERY_THRESHOLD": "3000",
+      "PUBLIC_PREPAID_INCENTIVE_LABEL": "Free Satin Scrunchie on bKash Prepayment",
+      "PUBLIC_DEFAULT_ORIGIN_COUNTRY": "Bangladesh",
+      "PUBLIC_BKASH_DAILY_LIMIT_BDT": "30000",
+      "PUBLIC_BKASH_MONTHLY_LIMIT_BDT": "500000",
+      "PUBLIC_ENABLE_CLIENT_ROUTER": "true",
+      "PUBLIC_SUPABASE_URL": "https://hnehrjejdpnmbhsjkhot.supabase.co",
+      "PUBLIC_GTM_ID": "GTM-MXL6CVBR",
+      "PUBLIC_POSTHOG_HOST": "https://us.i.posthog.com",
+      "BKASH_MODE": "manual_trx",
+      "NAGAD_MODE": "disabled",
+      "ABANDONED_CART_ENGINE": "resend",
+      "MARKETING_EMAIL_PROVIDER": "none"
+  }
 }

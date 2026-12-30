@@ -31,6 +31,7 @@ import { Toaster } from 'sonner';
 import { SEO } from 'astro-seo';
 import { ClientRouter } from 'astro:transitions';
 import { getGlobalCategories, getSeoMetadata, getStoreSettings } from '../lib/siteData';
+import { NAZRAT_CONFIG } from '../config/nazrat.generated';
 
 const currentPath = Astro.url ? Astro.url.pathname : '/';
 const [mobileCategories, seoOverride, storeSettings] = await Promise.all([
@@ -61,7 +62,7 @@ interface Props {
 const { 
 	title = "NAZRAT | Vision Of Beauty",
 	description = "NAZRAT is a premium fashion boutique offering luxury unstitched fabrics, exquisite jewellery, footwear, and elegant fragrances.",
-	ogImage = "/og-preview.png",
+	ogImage = "/logo/og-default.webp",
 	ogType = "website",
 	priceAmount,
 	priceCurrency = "BDT",
@@ -87,8 +88,10 @@ const supabaseOrigin = (() => {
   }
 })();
 
-const gtmId = import.meta.env.PUBLIC_GTM_ID || 'GTM-MXL6CVBR';
-const klaviyoCompanyId = import.meta.env.PUBLIC_KLAVIYO_COMPANY_ID || 'XAwUqY';
+const gtmId = import.meta.env.PUBLIC_GTM_ID || NAZRAT_CONFIG.publicKeys.gtmId || '';
+const metaPixelId = import.meta.env.PUBLIC_META_PIXEL_ID || NAZRAT_CONFIG.publicKeys.metaPixelId || '';
+const clarityId = import.meta.env.PUBLIC_CLARITY_ID || NAZRAT_CONFIG.publicKeys.clarityId || '';
+const enableClientRouter = NAZRAT_CONFIG.features.enableClientRouter;
 
 // Read locale & currency cookies on live SSR requests only (Astro.locals.csrfToken is
 // populated by middleware.ts; during static prerendering it is undefined, avoiding header warnings).
@@ -139,21 +142,42 @@ if (priceAmount !== undefined) {
 		<meta charset="UTF-8" />
 		<slot name="head" />
 		<PostHog />
-		<!-- Google Tag Manager -->
-		<script is:inline type="text/partytown" define:vars={{ gtmId }}>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-		new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-		j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-		'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-		})(window,document,'script','dataLayer',gtmId);</script>
-		<!-- End Google Tag Manager -->
-
-		<!-- Klaviyo Onsite Tracking -->
-		<script is:inline type="text/partytown" src={`https://static.klaviyo.com/onsite/js/${klaviyoCompanyId}/klaviyo.js?company_id=${klaviyoCompanyId}`}></script>
-		<script is:inline type="text/partytown"> 
-		//Initialize Klaviyo object on page load
-		!function(){if(!window.klaviyo){window._klOnsite=window._klOnsite||[];try{window.klaviyo=new Proxy({},{get:function(n,i){return"push"===i?function(){var n;(n=window._klOnsite).push.apply(n,arguments)}:function(){for(var n=arguments.length,o=new Array(n),w=0;w<n;w++)o[w]=arguments[w];var t="function"==typeof o[o.length-1]?o.pop():void 0,e=new Promise((function(n){window._klOnsite.push([i].concat(o,[function(i){t&&t(i),n(i)}]))}));return e}}})}catch(n){window.klaviyo=window.klaviyo||[],window.klaviyo.push=function(){var n;(n=window._klOnsite).push.apply(n,arguments)}}}}(); 
+		<!-- Consent-Gated Analytics (BD PDPA 2026: GTM, Meta Pixel & Clarity boot only after explicit consent) -->
+		<script is:inline define:vars={{ gtmId, metaPixelId, clarityId }}>
+		(function () {
+			function readConsent() {
+				try {
+					var m = document.cookie.split('; ').find(function (c) { return c.indexOf('nazrat_consent=') === 0; });
+					return m ? JSON.parse(decodeURIComponent(m.split('=')[1])) : null;
+				} catch (e) { return null; }
+			}
+			function bootConsentedTrackers() {
+				var c = readConsent();
+				if (!c) return;
+				if (c.a === 1 && gtmId && !window.__nazratGtmLoaded) {
+					window.__nazratGtmLoaded = true;
+					window.dataLayer = window.dataLayer || [];
+					window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+					var gs = document.createElement('script');
+					gs.async = true;
+					gs.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(gtmId);
+					document.head.appendChild(gs);
+				}
+				if (c.a === 1 && clarityId && !window.__nazratClarityLoaded) {
+					window.__nazratClarityLoaded = true;
+					(function(c2,l,a,r,i,t,y){c2[a]=c2[a]||function(){(c2[a].q=c2[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", clarityId);
+				}
+				if (c.m === 1 && metaPixelId && !window.__nazratFbqLoaded) {
+					window.__nazratFbqLoaded = true;
+					!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+					window.fbq('init', metaPixelId);
+					window.fbq('track', 'PageView');
+				}
+			}
+			bootConsentedTrackers();
+			document.addEventListener('nazrat:consent-updated', bootConsentedTrackers);
+		})();
 		</script>
-		<!-- End Klaviyo -->
 			<SEO
 				title={finalTitle}
 				description={finalDescription}
@@ -188,7 +212,7 @@ if (priceAmount !== undefined) {
 		{structuredData && (
 			<script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 		)}
-		<ClientRouter />
+		{enableClientRouter && <ClientRouter />}
 		<script is:inline type="speculationrules">
 		{
 			"prerender": [
@@ -210,11 +234,9 @@ if (priceAmount !== undefined) {
 	</head>
 	<body class="flex flex-col min-h-[100svh]">
 		<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[100] focus:bg-brand-forest focus:text-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:rounded">Skip to content</a>
-		<!-- Google Tag Manager (noscript) -->
-		<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MXL6CVBR"
-		height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-		<!-- End Google Tag Manager (noscript) -->
-		<Header />
+		<!-- Header/Main -->
+		{/* Header disabled — only Clothing catalog remains */}
+		<!-- <Header /> -->
 		<main id="main" class="flex-grow" tabindex="-1">
 			{isMaintenanceActive ? (
 				<section class="min-h-[70svh] flex items-center justify-center px-6 py-24 text-center bg-brand-cream">

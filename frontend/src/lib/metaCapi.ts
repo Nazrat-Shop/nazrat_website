@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { getPublicEnv, getServerEnv } from './env';
 
 function sha256(val: string): string {
   return createHash('sha256').update(val.trim().toLowerCase()).digest('hex');
@@ -27,12 +28,8 @@ export interface MetaCapiEvent {
 }
 
 export async function dispatchMetaCapiEvent(event: MetaCapiEvent): Promise<{ sent: boolean; skipped?: boolean; reason?: string }> {
-  const pixelId =
-    import.meta.env.META_PIXEL_ID ??
-    (typeof process !== 'undefined' ? process.env.META_PIXEL_ID : undefined);
-  const accessToken =
-    import.meta.env.META_CAPI_ACCESS_TOKEN ??
-    (typeof process !== 'undefined' ? process.env.META_CAPI_ACCESS_TOKEN : undefined);
+  const pixelId = getServerEnv('META_PIXEL_ID') || getPublicEnv('PUBLIC_META_PIXEL_ID');
+  const accessToken = getServerEnv('META_CAPI_ACCESS_TOKEN');
 
   if (!pixelId || !accessToken) {
     return { sent: false, skipped: true, reason: 'META_PIXEL_ID or META_CAPI_ACCESS_TOKEN not configured' };

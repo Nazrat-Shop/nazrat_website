@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '@nanostores/react';
-import algoliasearch from 'algoliasearch/lite';
+import { liteClient as algoliasearch } from 'algoliasearch/lite';
 import { Search, X, Clock, Sparkles, ArrowRight, SlidersHorizontal, MessageCircle } from 'lucide-react';
 import { isSearchOpen, closeSearch, openConciergeWithQuery } from '../store/uiStore';
 import { locale } from '../store/localeStore';
@@ -21,8 +21,8 @@ const hasLiveAlgolia =
   !ALGOLIA_APP_ID.includes('your-algolia') &&
   !ALGOLIA_SEARCH_KEY.includes('your-algolia');
 
-const searchIndex = hasLiveAlgolia
-  ? algoliasearch(ALGOLIA_APP_ID, ALGOLIA_SEARCH_KEY).initIndex(ALGOLIA_INDEX_NAME)
+const searchClient = hasLiveAlgolia
+  ? algoliasearch(ALGOLIA_APP_ID, ALGOLIA_SEARCH_KEY)
   : null;
 
 const TRENDING_CHIPS = [
@@ -286,7 +286,7 @@ export default function LiveSearch() {
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        if (!searchIndex) {
+        if (!searchClient) {
           const offline = runOfflineFallbackSearch(query, {
             inStockOnly,
             category: selectedCategory,
@@ -313,21 +313,31 @@ export default function LiveSearch() {
         const priceDef = PRICE_RANGES.find((r) => r.id === selectedPriceRange);
         if (priceDef?.numeric) numericFilters.push(priceDef.numeric);
 
-        const res = await searchIndex.search(query.trim(), {
-          hitsPerPage: 12,
-          facets: ['category', 'material', 'color'],
-          facetFilters: facetFilters.length > 0 ? facetFilters : undefined,
-          numericFilters: numericFilters.length > 0 ? numericFilters : undefined,
-          filters: inStockOnly ? 'in_stock:true' : undefined,
+        const searchResponse = await searchClient.search({
+          requests: [{
+            indexName: ALGOLIA_INDEX_NAME,
+            query: query.trim(),
+            hitsPerPage: 12,
+            facets: ['category', 'material', 'color'],
+            facetFilters: facetFilters.length > 0 ? facetFilters : undefined,
+            numericFilters: numericFilters.length > 0 ? numericFilters : undefined,
+            filters: inStockOnly ? 'in_stock:true' : undefined,
+          }],
         });
+        const res = searchResponse.results[0];
 
         let popular = [];
         if (res.nbHits === 0) {
           try {
-            const popRes = await searchIndex.search('', {
-              filters: 'in_stock:true',
-              hitsPerPage: 4,
+            const popularResponse = await searchClient.search({
+              requests: [{
+                indexName: ALGOLIA_INDEX_NAME,
+                query: '',
+                filters: 'in_stock:true',
+                hitsPerPage: 4,
+              }],
             });
+            const popRes = popularResponse.results[0];
             popular = popRes.hits || [];
           } catch {
             popular = [];

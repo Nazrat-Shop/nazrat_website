@@ -278,7 +278,7 @@ CREATE POLICY "finance_manage_ledger" ON public.financial_ledger
   FOR ALL USING (public.has_staff_role(ARRAY['founder', 'accountant']))
   WITH CHECK (public.has_staff_role(ARRAY['founder', 'accountant']));
 
--- 8. Marketing Inventory Feed (n8n / ad automation sync)
+-- 8. Marketing Inventory Feed (dynamic ad catalog sync)
 CREATE TABLE IF NOT EXISTS public.inventory_feed (
   product_id TEXT PRIMARY KEY REFERENCES public.products(id) ON DELETE CASCADE,
   sku TEXT,

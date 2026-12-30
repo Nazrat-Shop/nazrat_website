@@ -14,7 +14,87 @@ export default function ErpFulfillmentHub({
   const [shipments, setShipments] = useState(initialShipments);
   const [selectedRecipe, setSelectedRecipe] = useState(recipes[0]?.id || '');
   const [invoiceOrder, setInvoiceOrder] = useState(null);
+  const [refundOrder, setRefundOrder] = useState(null);
+  const [refundAmount, setRefundAmount] = useState('');
+  const [refundChannel, setRefundChannel] = useState('bkash');
+  const [refundReason, setRefundReason] = useState('');
+  const [refundTrxId, setRefundTrxId] = useState('');
+  const [refundRestock, setRefundRestock] = useState(true);
   const [busyId, setBusyId] = useState('');
+
+  const manualTrxQueue = useMemo(
+    () =>
+      orders.filter(
+        (o) =>
+          (o.payment_method === 'bkash_manual' || o.payment_trx_id) &&
+          String(o.payment_status || '').toLowerCase() === 'submitted'
+      ),
+    [orders]
+  );
+
+  const handleVerifyManualPayment = async (orderId, approved) => {
+    const note = approved ? 'TrxID matched bKash statement' : 'Fake or unmatched TrxID';
+    try {
+      setBusyId(orderId);
+      const { error } = await sb.rpc('verify_manual_payment', {
+        p_order_id: orderId,
+        p_actor_id: null,
+        p_approved: approved,
+        p_note: note,
+      });
+      if (error) throw error;
+      setOrders(
+        orders.map((o) =>
+          o.id === orderId
+            ? {
+                ...o,
+                status: approved ? 'confirmed' : 'cancelled',
+                payment_status: approved ? 'verified' : 'unpaid',
+              }
+            : o
+        )
+      );
+      alert(approved ? 'Manual bKash payment approved & confirmed.' : 'Payment rejected, order cancelled & stock restored.');
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  const handleSubmitRefund = async (e) => {
+    e.preventDefault();
+    if (!refundOrder) return;
+    try {
+      setBusyId(refundOrder.id);
+      const { error } = await sb.rpc('record_order_refund', {
+        p_order_id: refundOrder.id,
+        p_amount_bdt: Number(refundAmount) || Number(refundOrder.total_amount),
+        p_reason: refundReason || 'Customer return',
+        p_channel: refundChannel,
+        p_refund_trx_id: refundTrxId || null,
+        p_restock: refundRestock,
+        p_actor_id: null,
+      });
+      if (error) throw error;
+      setOrders(
+        orders.map((o) =>
+          o.id === refundOrder.id
+            ? { ...o, payment_status: 'refunded', status: refundRestock ? 'returned' : o.status }
+            : o
+        )
+      );
+      setRefundOrder(null);
+      setRefundAmount('');
+      setRefundReason('');
+      setRefundTrxId('');
+      alert('Refund recorded in order_refunds & financial_ledger.');
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setBusyId('');
+    }
+  };
 
   // Compute COD Fraud / Delivery-Success Ratio by normalized phone
   const customerTrustMap = useMemo(() => {
@@ -130,6 +210,48 @@ export default function ErpFulfillmentHub({
         </span>
       </div>
 
+      {/* Manual bKash TrxID Verification Queue */}
+      {manualTrxQueue.length > 0 && (
+        <div className="bg-amber-950/30 border border-amber-500/40 rounded-lg p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-amber-300 uppercase tracking-wider">
+              Manual bKash TrxID Verification Queue ({manualTrxQueue.length})
+            </h2>
+            <span className="text-[11px] text-amber-200/80">Never auto-cancelled while awaiting check</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {manualTrxQueue.map((ord) => (
+              <div key={ord.id} className="bg-gray-900/90 border border-gray-800 rounded-lg p-3 flex flex-col gap-2 text-xs">
+                <div className="flex justify-between items-center">
+                  <span className="font-mono font-bold text-brand-gold">#{ord.id.slice(0, 8).toUpperCase()}</span>
+                  <span className="font-bold text-white">৳ {Number(ord.total_amount).toLocaleString()}</span>
+                </div>
+                <p className="text-gray-300">
+                  TrxID: <code className="font-mono text-emerald-300">{ord.payment_trx_id}</code>
+                  {ord.payment_sender_number ? ` • From: ${ord.payment_sender_number}` : ''}
+                </p>
+                <div className="flex gap-2 pt-1">
+                  <button
+                    disabled={busyId === ord.id}
+                    onClick={() => handleVerifyManualPayment(ord.id, true)}
+                    className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-1.5 rounded font-bold"
+                  >
+                    Approve Payment
+                  </button>
+                  <button
+                    disabled={busyId === ord.id}
+                    onClick={() => handleVerifyManualPayment(ord.id, false)}
+                    className="flex-1 bg-rose-700 hover:bg-rose-600 text-white py-1.5 rounded font-bold"
+                  >
+                    Reject Fake TrxID
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Fulfillment Queue */}
       <div className="bg-gray-900 border border-gray-800 rounded-lg overflow-x-auto">
         <table className="w-full text-xs text-left">
@@ -208,6 +330,17 @@ export default function ErpFulfillmentHub({
                     >
                       Label / Invoice
                     </button>
+                    {o.payment_status !== 'refunded' && (
+                      <button
+                        onClick={() => {
+                          setRefundOrder(o);
+                          setRefundAmount(String(o.total_amount || 0));
+                        }}
+                        className="bg-amber-900/60 text-amber-200 px-2.5 py-1 rounded text-[11px]"
+                      >
+                        Refund
+                      </button>
+                    )}
                     {o.status !== 'Returned' && o.status !== 'Cancelled' && (
                       <button
                         disabled={busyId === o.id}
@@ -258,6 +391,77 @@ export default function ErpFulfillmentHub({
               <button onClick={() => window.print()} className="px-4 py-2 text-xs bg-brand-forest text-white rounded font-bold">Print</button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Refund Drawer / Modal */}
+      {refundOrder && (
+        <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+          <form onSubmit={handleSubmitRefund} className="bg-gray-900 border border-gray-700 text-gray-100 rounded-lg max-w-md w-full p-6 space-y-4">
+            <h3 className="font-serif text-lg text-brand-gold">
+              Record Refund — #{refundOrder.id.slice(0, 8).toUpperCase()}
+            </h3>
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block text-gray-400 mb-1">Refund Amount (BDT)</label>
+                <input
+                  type="number"
+                  required
+                  min={1}
+                  value={refundAmount}
+                  onChange={(e) => setRefundAmount(e.target.value)}
+                  className="w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-gray-100"
+                />
+              </div>
+              <div>
+                <label className="block text-gray-400 mb-1">Channel</label>
+                <select
+                  value={refundChannel}
+                  onChange={(e) => setRefundChannel(e.target.value)}
+                  className="w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-gray-100"
+                >
+                  <option value="bkash">bKash</option>
+                  <option value="nagad">Nagad</option>
+                  <option value="bank">Bank Transfer</option>
+                  <option value="cash">Cash</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-gray-400 mb-1">Reason</label>
+                <input
+                  type="text"
+                  required
+                  value={refundReason}
+                  onChange={(e) => setRefundReason(e.target.value)}
+                  placeholder="Delayed delivery / defect / exchange"
+                  className="w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-gray-100"
+                />
+              </div>
+              <div>
+                <label className="block text-gray-400 mb-1">Refund TrxID (Optional)</label>
+                <input
+                  type="text"
+                  value={refundTrxId}
+                  onChange={(e) => setRefundTrxId(e.target.value)}
+                  className="w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-gray-100 font-mono"
+                />
+              </div>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={refundRestock}
+                  onChange={(e) => setRefundRestock(e.target.checked)}
+                />
+                <span>Restock inspected item(s) to inventory</span>
+              </label>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setRefundOrder(null)} className="px-4 py-2 text-xs border border-gray-700 rounded">Cancel</button>
+              <button type="submit" disabled={busyId === refundOrder.id} className="px-4 py-2 text-xs bg-amber-600 text-white rounded font-bold">
+                Save Refund
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>

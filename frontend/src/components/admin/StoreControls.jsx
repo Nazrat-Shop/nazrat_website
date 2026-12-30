@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getBrowserAuthClient } from '../../lib/supabase';
+import { getAnnouncementText } from '../../lib/announcement';
 const sb = getBrowserAuthClient();
 
 export default function StoreControls() {
@@ -71,6 +72,7 @@ export default function StoreControls() {
       if (data) {
         setSettings({
           ...data,
+          announcement_text: getAnnouncementText(data.announcement_text),
           social_links: data.social_links || {
             facebook: 'https://www.facebook.com/nazratshop',
             instagram: 'https://www.instagram.com/nazratshop',

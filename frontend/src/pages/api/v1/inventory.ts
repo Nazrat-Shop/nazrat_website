@@ -14,7 +14,14 @@ export const PATCH: APIRoute = async ({ request }) => {
   }
 
   try {
-    const body = await request.json();
+    const body = await request.json<{
+      products?: Array<{
+        sku?: string;
+        quantity?: number | string;
+        stock?: number | string;
+        price?: number | string;
+      }>;
+    }>();
     const { products } = body; // Expected: [{ sku, quantity/stock, price }]
 
     if (!products || !Array.isArray(products)) {

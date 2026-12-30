@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { supabase } from './supabase';
+import { getPublicEnv, getServerEnv } from './env';
 
 /**
  * Server-only Supabase client using SUPABASE_SERVICE_ROLE_KEY when configured.
@@ -7,12 +8,8 @@ import { supabase } from './supabase';
  * NEVER import this file from client-side React components.
  */
 export function getServerAdminClient() {
-  const url =
-    import.meta.env.PUBLIC_SUPABASE_URL ??
-    (typeof process !== 'undefined' ? process.env.PUBLIC_SUPABASE_URL : undefined);
-  const serviceKey =
-    import.meta.env.SUPABASE_SERVICE_ROLE_KEY ??
-    (typeof process !== 'undefined' ? process.env.SUPABASE_SERVICE_ROLE_KEY : undefined);
+  const url = getPublicEnv('PUBLIC_SUPABASE_URL', getServerEnv('PUBLIC_SUPABASE_URL'));
+  const serviceKey = getServerEnv('SUPABASE_SERVICE_ROLE_KEY');
   if (!serviceKey || !url) {
     return supabase;
   }

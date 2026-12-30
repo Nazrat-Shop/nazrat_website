@@ -18,7 +18,13 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   try {
-    const payload = await request.json();
+    const payload = await request.json<{
+      consignment_id?: string | number;
+      invoice?: string;
+      status?: string;
+      cod_amount?: number | string;
+      delivery_charge?: number | string;
+    }>();
     const consignmentId = String(payload.consignment_id || '');
     const invoice = String(payload.invoice || '');
     const rawStatus = String(payload.status || '').toLowerCase();
@@ -53,7 +59,7 @@ export const POST: APIRoute = async ({ request }) => {
           status: rawStatus || 'updated',
           cod_amount: codAmount || undefined,
           delivery_fee: deliveryFee || undefined,
-          raw_response: payload,
+          raw_response: { ...payload },
           updated_at: new Date().toISOString(),
         })
         .eq('id', shipment.id);

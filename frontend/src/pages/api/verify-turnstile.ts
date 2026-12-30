@@ -3,7 +3,9 @@ import { verifyTurnstileToken } from '../../lib/turnstile';
 
 export const POST: APIRoute = async ({ request }) => {
   try {
-    const body = await request.json().catch(() => ({}));
+    const body = await request.json<{ turnstileToken?: string }>().catch(
+      (): { turnstileToken?: string } => ({})
+    );
     const token = typeof body?.turnstileToken === 'string' ? body.turnstileToken : undefined;
     const remoteIp =
       request.headers.get('cf-connecting-ip') ||

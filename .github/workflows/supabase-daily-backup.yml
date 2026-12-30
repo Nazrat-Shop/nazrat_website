@@ -1,0 +1,69 @@
+name: Supabase Daily Encrypted Backup to R2
+
+on:
+  schedule:
+    - cron: "17 21 * * *" # ~3:17 AM Asia/Dhaka daily
+  workflow_dispatch:
+
+jobs:
+  backup:
+    name: pg_dump -> AES-256-CBC -> Cloudflare R2
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+      R2_BUCKET: ${{ secrets.R2_BACKUP_BUCKET_NAME || 'nazrat-backups' }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
+
+    steps:
+      - name: Guard required backup secrets
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ] || [ -z "$R2_ENDPOINT" ]; then
+            echo "Missing SUPABASE_DB_URL, BACKUP_ENCRYPTION_PASSPHRASE, or R2_ENDPOINT secret."
+            exit 1
+          fi
+
+      - name: Install PostgreSQL client & AWS CLI
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y postgresql-client openssl awscli
+
+      - name: Dump, gzip & encrypt database
+        id: dump
+        run: |
+          STAMP=$(date -u +"%Y-%m-%d_%H%M%S")
+          OUT="nazrat-db-${STAMP}.sql.gz.enc"
+          echo "file=${OUT}" >> "$GITHUB_OUTPUT"
+          pg_dump "$SUPABASE_DB_URL" --no-owner --no-acl | gzip -9 | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:BACKUP_PASSPHRASE -out "$OUT"
+          ls -lh "$OUT"
+
+      - name: Upload encrypted backup to Cloudflare R2
+        run: |
+          aws s3 cp "${{ steps.dump.outputs.file }}" "s3://${R2_BUCKET}/daily/${{ steps.dump.outputs.file }}" --endpoint-url "$R2_ENDPOINT"
+
+      - name: Prune backups older than 14 days
+        run: |
+          CUTOFF=$(date -u -d "14 days ago" +"%Y-%m-%d")
+          aws s3 ls "s3://${R2_BUCKET}/daily/" --endpoint-url "$R2_ENDPOINT" | awk '{print $4}' | while read -r f; do
+            if [ -n "$f" ]; then
+              FDATE=$(echo "$f" | sed -n 's/^nazrat-db-\([0-9-]*\)_.*/\1/p')
+              if [ -n "$FDATE" ] && [[ "$FDATE" < "$CUTOFF" ]]; then
+                aws s3 rm "s3://${R2_BUCKET}/daily/$f" --endpoint-url "$R2_ENDPOINT"
+              fi
+            fi
+          done
+
+      - name: Telegram Same-Day Failure Alert
+        if: failure()
+        run: |
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_ADMIN_CHAT_ID" ]; then
+            curl -fsS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              -d "chat_id=${TELEGRAM_ADMIN_CHAT_ID}" \
+              --data-urlencode "text=🚨 NAZRAT Daily Supabase Backup FAILED (${GITHUB_RUN_ID}). Check GitHub Actions immediately."
+          fi
+          exit 1

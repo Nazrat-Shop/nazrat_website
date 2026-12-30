@@ -27,6 +27,7 @@ export default function ConsentBanner() {
       const val = JSON.stringify({ a: analytics ? 1 : 0, m: marketing ? 1 : 0, p: personalization ? 1 : 0 });
       localStorage.setItem(CONSENT_STORAGE_KEY, val);
       document.cookie = `nazrat_consent=${encodeURIComponent(val)}; SameSite=Lax; Path=/; max-age=15552000`;
+      document.dispatchEvent(new CustomEvent('nazrat:consent-updated', { detail: { analytics, marketing, personalization } }));
       if (window.posthog) {
         if (analytics && typeof window.posthog.opt_in_capturing === 'function') {
           window.posthog.opt_in_capturing();

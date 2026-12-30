@@ -19,7 +19,13 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   try {
-    const payload = await request.json();
+    const payload = await request.json<{
+      consignment_id?: string | number;
+      merchant_order_id?: string;
+      event?: string;
+      order_status?: string;
+      delivery_fee?: number | string;
+    }>();
     const consignmentId = String(payload.consignment_id || '');
     const orderId = String(payload.merchant_order_id || '');
     const eventName = String(payload.event || payload.order_status || '').toLowerCase();
@@ -50,7 +56,7 @@ export const POST: APIRoute = async ({ request }) => {
         .update({
           status: eventName || 'updated',
           delivery_fee: deliveryFee || undefined,
-          raw_response: payload,
+          raw_response: { ...payload },
           updated_at: new Date().toISOString(),
         })
         .eq('id', shipment.id);

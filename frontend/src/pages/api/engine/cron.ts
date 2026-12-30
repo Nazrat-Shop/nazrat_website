@@ -24,7 +24,9 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   }
 
   try {
-    const body = await request.json().catch(() => ({}));
+    const body = await request.json<{ job?: string }>().catch(
+      (): { job?: string } => ({})
+    );
     const job = body?.job === 'backfill' ? 'backfill_growth_events' : 'recompute_growth_features';
     const sb = getServerAdminClient();
     const { data, error } = await sb.rpc(job);

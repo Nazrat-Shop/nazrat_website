@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
+import { getAnnouncementText } from '../lib/announcement';
 
 // Server-fed text only — no client Supabase SDK. Header.astro passes
 // `initialText` from the SSR store_settings query, so no fetch is needed.
 export default function AnnouncementBar({ initialText }) {
-  const [announcement] = useState(
-    initialText || "Complimentary Premium 7-Layer Box Packaging on Orders Over ৳5,000"
-  );
+  const [announcement] = useState(getAnnouncementText(initialText));
 
   if (!announcement) return null;
 

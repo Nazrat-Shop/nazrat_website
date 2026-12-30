@@ -84,6 +84,42 @@ export default function ErpFinanceHub({
 
   const dueCashTotal = shipments.reduce((s, sh) => s + Number(sh.cod_amount || 0), 0);
 
+  // 4 Weekly Unit-Economics KPI Cards
+  const deliveredCount = Math.max(0, deliveredOrders.length);
+  const adCostPerDelivered = deliveredCount > 0 ? Math.round(totals.adSpend / deliveredCount) : 0;
+  const profitPerDelivered = deliveredCount > 0 ? Math.round(totals.netProfit / deliveredCount) : 0;
+  const returnEntriesCount = ledger.filter((l) => l.reference?.toLowerCase?.().includes('refund') || l.entry_type === 'return_allowance').length;
+  const codReturnRatePct = deliveredCount + returnEntriesCount > 0
+    ? Number(((returnEntriesCount / (deliveredCount + returnEntriesCount)) * 100).toFixed(1))
+    : 0;
+  const phoneFreq = {};
+  for (const o of deliveredOrders) {
+    if (o.phone) phoneFreq[o.phone] = (phoneFreq[o.phone] || 0) + 1;
+  }
+  const uniqueBuyers = Object.keys(phoneFreq).length;
+  const repeatBuyers = Object.values(phoneFreq).filter((c) => c >= 2).length;
+  const repeatRatePct = uniqueBuyers > 0 ? Number(((repeatBuyers / uniqueBuyers) * 100).toFixed(1)) : 0;
+
+  const exportLedgerCsv = () => {
+    const header = ['date', 'entry_type', 'direction', 'amount_bdt', 'reference', 'notes'];
+    const rows = ledger.map((l) => [
+      l.occurred_at || l.created_at || '',
+      l.entry_type || '',
+      l.direction || '',
+      l.amount_bdt || 0,
+      `"${String(l.reference || '').replace(/"/g, '""')}"`,
+      `"${String(l.notes || '').replace(/"/g, '""')}"`,
+    ]);
+    const csv = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nazrat-finance-ledger-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const handleAddExpense = async (e) => {
     e.preventDefault();
     try {
@@ -179,6 +215,35 @@ export default function ErpFinanceHub({
           <p className="text-xs uppercase text-gray-400">COD &ldquo;Due Cash&rdquo;</p>
           <p className="text-2xl font-serif text-brand-gold mt-1">৳ {dueCashTotal.toLocaleString()}</p>
         </div>
+      </div>
+
+      {/* 4 Weekly KPI Cards + CSV Export */}
+      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 flex-1 text-xs">
+          <div>
+            <span className="text-gray-400 uppercase block">Ad Cost / Delivered</span>
+            <span className="text-lg font-bold text-amber-300 tabular-nums">৳ {adCostPerDelivered.toLocaleString()}</span>
+          </div>
+          <div>
+            <span className="text-gray-400 uppercase block">COD Return Rate</span>
+            <span className="text-lg font-bold text-rose-400 tabular-nums">{codReturnRatePct}%</span>
+          </div>
+          <div>
+            <span className="text-gray-400 uppercase block">Profit / Delivered</span>
+            <span className={`text-lg font-bold tabular-nums ${profitPerDelivered >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>৳ {profitPerDelivered.toLocaleString()}</span>
+          </div>
+          <div>
+            <span className="text-gray-400 uppercase block">Repeat Customer Rate</span>
+            <span className="text-lg font-bold text-brand-gold tabular-nums">{repeatRatePct}%</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={exportLedgerCsv}
+          className="bg-gray-800 hover:bg-gray-700 border border-gray-600 text-gray-100 px-4 py-2 rounded text-xs font-bold uppercase tracking-wider whitespace-nowrap"
+        >
+          Export Ledger CSV
+        </button>
       </div>
 
       {/* Recharts Net Profit Trend */}

@@ -1,5 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
 import { dispatchOrderReceiptEmail } from "../_shared/receiptEmail.ts";
 import { sendMetaPurchaseEvent } from "../_shared/metaCapi.ts";
 
@@ -47,7 +46,7 @@ async function getBkashToken(): Promise<string> {
   return data.id_token as string;
 }
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: getCorsHeaders(req) });
   if (req.method !== "POST") {
     return new Response("Method not allowed", { status: 405, headers: getCorsHeaders(req) });
@@ -71,7 +70,7 @@ serve(async (req) => {
       });
     }
 
-    if (existingOrder.payment_status === "Completed") {
+    if (existingOrder.payment_status === "Completed" || existingOrder.payment_status === "verified") {
       return new Response(
         JSON.stringify({ success: true, alreadyCompleted: true, orderId }),
         {

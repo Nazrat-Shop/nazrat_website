@@ -22,7 +22,7 @@ const canAccess = ['founder', 'accountant'].includes(staffRole);
 
 const [ordersRes, ledgerRes, shipRes] = canAccess
   ? await Promise.all([
-      sb.from('orders').select('id, total_amount, created_at, order_items(cost_price, quantity)').eq('status', 'Delivered').order('created_at', { ascending: true }).limit(300),
+      sb.from('orders').select('id, phone, total_amount, created_at, order_items(cost_price, quantity)').eq('status', 'Delivered').order('created_at', { ascending: true }).limit(300),
       sb.from('financial_ledger').select('*').order('occurred_at', { ascending: false }).limit(200),
       sb.from('courier_shipments').select('*').eq('is_settled', false).order('created_at', { ascending: false }),
     ])

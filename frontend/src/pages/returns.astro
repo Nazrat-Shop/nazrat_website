@@ -1,60 +1,44 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { NAZRAT_CONFIG } from '../config/nazrat.generated';
 
 export const prerender = true;
+const { brand, legal } = NAZRAT_CONFIG;
 ---
 
-<Layout title="Exchange & Return Policy | NAZRAT">
+<Layout title={`Exchange, Return & Refund Policy | ${brand.name}`}>
   <div class="bg-brand-forest text-white py-16 px-4 text-center">
-    <h1 class="text-4xl md:text-5xl font-serif mb-3 tracking-wide">Exchange & Return Policy</h1>
-    <p class="text-brand-gold tracking-widest uppercase text-xs">Our Promise of Quality</p>
+    <h1 class="text-4xl md:text-5xl font-serif mb-3 tracking-wide">Returns &amp; Refunds</h1>
+    <p class="text-brand-gold tracking-widest uppercase text-xs">রিটার্ন, এক্সচেঞ্জ ও রিফান্ড নীতিমালা</p>
   </div>
 
-  <div class="container mx-auto px-4 py-16 max-w-3xl">
-    <div class="prose prose-slate leading-relaxed font-light text-gray-700 space-y-8">
+  <div class="container mx-auto px-4 py-16 max-w-3xl space-y-8 text-sm text-gray-700 leading-relaxed">
+    <section class="space-y-3 border-b border-gray-200 pb-6">
+      <h2 class="text-2xl font-serif text-brand-forest">English Policy</h2>
+      <ul class="list-disc pl-6 space-y-2">
+        <li><strong>Exchange / Return Window:</strong> Request within <strong>7 days</strong> of delivery for unused items in original packaging with order ID.</li>
+        <li><strong>Damaged / Wrong Piece:</strong> Notify us within <strong>48 hours</strong> with clear photos for a free replacement or full refund.</li>
+        <li><strong>Delayed Paid Order Refund:</strong> If a paid order is delayed past the committed timeline, full refund is processed within <strong>10 days</strong> via the original payment channel (bKash / Nagad / bank).</li>
+        <li><strong>Unfulfillable Order Refund:</strong> Notice within <strong>48 hours</strong> and refund within <strong>72 hours</strong> via original payment channel.</li>
+        <li><strong>No Store Credit Lock-In:</strong> We do <strong>not</strong> hold customer wallets or store credit balances. All eligible refunds are returned directly via original channel.</li>
+      </ul>
+    </section>
 
-      <div>
-        <h2 class="text-2xl font-serif text-brand-forest mb-4">1. Eligibility for Exchange</h2>
-        <p>
-          Because our collections are largely <strong>unstitched</strong> and made to order, we offer <strong>exchange</strong> rather than return for refund. You may request an exchange within <strong>7 days</strong> of delivery, provided the item is:
-        </p>
-        <ul class="list-disc pl-6 space-y-2 mt-3">
-          <li>Unopened and the original packaging/seal intact.</li>
-          <li>Accompanied by the original receipt or Order ID.</li>
-          <li>Free from odors, stains, or alterations.</li>
-        </ul>
-      </div>
+    <section class="space-y-3 border-b border-gray-200 pb-6">
+      <h2 class="text-2xl font-serif text-brand-forest">রিটার্ন ও রিফান্ড নীতিমালা (বাংলা)</h2>
+      <ul class="list-disc pl-6 space-y-2">
+        <li>অব্যবহৃত ও মূল প্যাকেজিংয়ে থাকা পণ্য ডেলিভারির <strong>৭ দিনের মধ্যে</strong> এক্সচেঞ্জ বা রিটার্নের অনুরোধ করা যাবে।</li>
+        <li>ক্ষতিগ্রস্ত বা ভুল পণ্য পেলে <strong>৪৮ ঘণ্টার মধ্যে</strong> ছবিসহ জানালে সম্পূর্ণ বিনামূল্যে পরিবর্তন বা রিফান্ড করা হবে।</li>
+        <li>বিলম্বিত পেইড অর্ডারের ক্ষেত্রে মূল পেমেন্ট চ্যানেলের মাধ্যমে <strong>১০ দিনের মধ্যে</strong> রিফান্ড প্রদান করা হবে।</li>
+        <li>অর্ডার সরবরাহে অক্ষম হলে <strong>৪৮ ঘণ্টার মধ্যে</strong> অবহিত করে <strong>৭২ ঘণ্টার মধ্যে</strong> টাকা ফেরত দেওয়া হবে।</li>
+        <li>আমরা কোনো কাস্টমার ওয়ালেট বা স্টোর-ক্রেডিট ব্যালেন্স রাখি না; সকল রিফান্ড সরাসরি মূল মাধ্যমে ফেরত দেওয়া হয়।</li>
+      </ul>
+    </section>
 
-      <div>
-        <h2 class="text-2xl font-serif text-brand-forest mb-4">2. How to Request an Exchange</h2>
-        <ol class="list-decimal pl-6 space-y-2 mt-3">
-          <li>Email <a href="mailto:nazratshop@gmail.com" class="text-brand-forest hover:text-brand-gold">nazratshop@gmail.com</a> or WhatsApp us with your Order ID and photos of the item.</li>
-          <li>Our client care team will confirm eligibility and provide a return slip.</li>
-          <li>Ship the item back (or hand to our courier on pickup). Exchange processing takes 3–5 business days after we receive it.</li>
-        </ol>
-      </div>
-
-      <div>
-        <h2 class="text-2xl font-serif text-brand-forest mb-4">3. Non-Exchangeable Items</h2>
-        <ul class="list-disc pl-6 space-y-2 mt-3">
-          <li>Items bought on final sale or clearance.</li>
-          <li>Products that have been stitched, altered, or used.</li>
-          <li>Gift cards and personalized/bespoke pieces.</li>
-        </ul>
-      </div>
-
-      <div>
-        <h2 class="text-2xl font-serif text-brand-forest mb-4">4. Damaged or Incorrect Items</h2>
-        <p>
-          If you receive a damaged or wrong product, notify us within <strong>48 hours</strong> of delivery with clear photos. We will arrange a free replacement or exchange at no cost to you.
-        </p>
-      </div>
-
-      <div class="bg-brand-cream border border-brand-gold/20 rounded-sm p-6">
-        <h2 class="text-xl font-serif text-brand-forest mb-2">Questions?</h2>
-        <p class="text-sm">Reach our client care team via the <a href="/contact" class="text-brand-forest font-medium hover:text-brand-gold">Contact page</a>.</p>
-      </div>
-
-    </div>
+    <section class="bg-brand-cream border border-brand-gold/25 rounded-xl p-6 text-xs space-y-1">
+      <p class="font-bold text-brand-forest uppercase tracking-wider">Complaint &amp; Refund Desk (72-Hour Remedy Commitment)</p>
+      <p>Officer: <strong>{legal.complaintOfficerName}</strong></p>
+      <p>Phone/WhatsApp: <a href={`tel:${legal.complaintOfficerPhone}`} class="underline">{legal.complaintOfficerPhone}</a> • Email: <a href={`mailto:${legal.complaintOfficerEmail}`} class="underline">{legal.complaintOfficerEmail}</a></p>
+    </section>
   </div>
 </Layout>

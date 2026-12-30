@@ -12,7 +12,15 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   }
 
   try {
-    const body = await request.json();
+    const body = await request.json<{
+      action?: string;
+      deliveryId?: string;
+      id?: string;
+      is_active?: boolean;
+      name?: string;
+      target_url?: string;
+      events?: string[];
+    }>();
     const sb = getServerAdminClient();
 
     if (body.action === 'retry' && body.deliveryId) {

@@ -1,70 +1,41 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { NAZRAT_CONFIG } from '../config/nazrat.generated';
 
-// Purely static content — prerender to static HTML for instant CDN delivery
 export const prerender = true;
+const { brand, legal } = NAZRAT_CONFIG;
 ---
 
-<Layout title="Privacy Policy | NAZRAT">
-  <!-- Hero Banner -->
+<Layout title={`Privacy Policy | ${brand.name}`}>
   <div class="bg-brand-forest text-white py-16 px-4 text-center">
     <h1 class="text-4xl md:text-5xl font-serif mb-3 tracking-wide">Privacy Policy</h1>
-    <p class="text-brand-gold tracking-widest uppercase text-xs">How We Protect & Manage Your Personal Data</p>
+    <p class="text-brand-gold tracking-widest uppercase text-xs">গোপনীয়তা নীতিমালা • BD PDPA 2026 Compliance</p>
   </div>
 
-  <div class="container mx-auto px-4 py-16 max-w-3xl">
-    <div class="prose prose-slate leading-relaxed font-light text-gray-700 space-y-8">
-      
-      <div>
-        <h2 class="text-2xl font-serif text-brand-forest mb-4">1. Introduction</h2>
-        <p>
-          At **NAZRAT**, we are committed to safeguarding the privacy of our boutique visitors and customers. This Privacy Policy details how we collect, use, disclose, and secure your personal information when you use our luxury e-commerce platform.
-        </p>
-      </div>
+  <div class="container mx-auto px-4 py-16 max-w-3xl space-y-8 text-sm text-gray-700 leading-relaxed">
+    <section class="space-y-3 border-b border-gray-200 pb-6">
+      <h2 class="text-2xl font-serif text-brand-forest">Consent-Gated Data Processing (English)</h2>
+      <ul class="list-disc pl-6 space-y-2">
+        <li><strong>Essential Data:</strong> Name, phone number, delivery address, and payment reference collected strictly to fulfill your order.</li>
+        <li><strong>Consent-Gated Analytics:</strong> Meta Pixel, Microsoft Clarity, PostHog, and GTM remain disabled until you explicitly opt in via the Privacy notice.</li>
+        <li><strong>Data Rights:</strong> Request export or permanent deletion of your behavioral data anytime via <code>/api/engine/privacy</code> or our Complaint Officer below.</li>
+        <li><strong>Security:</strong> Stored on Supabase PostgreSQL with Row Level Security (RLS). We never store raw card credentials or sell personal data.</li>
+      </ul>
+    </section>
 
-      <div>
-        <h2 class="text-2xl font-serif text-brand-forest mb-4">2. Information We Collect</h2>
-        <p>We collect personal data to process your purchases and enhance your browsing experience, including:</p>
-        <ul class="list-disc pl-6 space-y-2 mt-3">
-          <li><strong>Identity & Account Data:</strong> Full Name, Email Address, Phone Number, password hash, and loyalty tier details.</li>
-          <li><strong>Shipping Information:</strong> Complete delivery address, city, and shipping notes.</li>
-          <li><strong>Transaction Records:</strong> Orders details, payment method (COD/bKash), and transaction reference strings.</li>
-          <li><strong>Usage & Device Data:</strong> Browsing history, IP address, and cookie identifiers.</li>
-        </ul>
-      </div>
+    <section class="space-y-3 border-b border-gray-200 pb-6">
+      <h2 class="text-2xl font-serif text-brand-forest">গোপনীয়তা ও কুকি নীতি (বাংলা)</h2>
+      <ul class="list-disc pl-6 space-y-2">
+        <li>অর্ডার ডেলিভারির জন্য শুধুমাত্র প্রয়োজনীয় তথ্য (নাম, ফোন, ঠিকানা ও পেমেন্ট রেফারেন্স) সংগ্রহ করা হয়।</li>
+        <li>আপনার স্পষ্ট সম্মতি ছাড়া Meta Pixel, Clarity বা PostHog চালু করা হয় না।</li>
+        <li>যেকোনো সময় আপনার তথ্য এক্সপোর্ট বা মুছে ফেলার জন্য আমাদের অভিযোগ কর্মকর্তার সাথে যোগাযোগ করতে পারেন।</li>
+      </ul>
+    </section>
 
-      <div>
-        <h2 class="text-2xl font-serif text-brand-forest mb-4">3. How We Use Your Data</h2>
-        <p>We process your personal information for the following purposes:</p>
-        <ul class="list-disc pl-6 space-y-2 mt-3">
-          <li>To process and deliver your orders.</li>
-          <li>To calculate shipping rates and update you via SMS/email alerts.</li>
-          <li>To manage your gamified loyalty points and account dashboard.</li>
-          <li>To secure our site and verify identity (e.g. Google/Facebook single sign-on).</li>
-        </ul>
-      </div>
-
-      <div>
-        <h2 class="text-2xl font-serif text-brand-forest mb-4">4. Data Security</h2>
-        <p>
-          Your information is stored securely on **Supabase** cloud servers with **Row Level Security (RLS)** policy layers. Access to sensitive tables is strictly limited to verified authentication roles (users can only access their own profiles and order logs, while administrators have read/write privileges). We do not store plain-text credit card details.
-        </p>
-      </div>
-
-      <div>
-        <h2 class="text-2xl font-serif text-brand-forest mb-4">5. Use of Cookies</h2>
-        <p>
-          We use functional session cookies (e.g. <code>sb-access-token</code> and <code>sb-refresh-token</code>) to keep you logged in between page transitions, as well as local storage (<code>nazrat-cart</code>, <code>nazrat-wishlist</code>) to preserve your shopping bag and favorites list across reloads.
-        </p>
-      </div>
-
-      <div>
-        <h2 class="text-2xl font-serif text-brand-forest mb-4">6. Contact Us</h2>
-        <p>
-          If you have questions about this policy or request the deletion of your personal account, please contact our privacy compliance team via our customer care email address.
-        </p>
-      </div>
-
-    </div>
+    <section class="bg-brand-cream border border-brand-gold/25 rounded-xl p-6 text-xs space-y-1">
+      <p class="font-bold text-brand-forest uppercase tracking-wider">Privacy &amp; Complaint Contact</p>
+      <p><strong>{legal.complaintOfficerName}</strong> • <a href={`tel:${legal.complaintOfficerPhone}`} class="underline">{legal.complaintOfficerPhone}</a> • <a href={`mailto:${legal.complaintOfficerEmail}`} class="underline">{legal.complaintOfficerEmail}</a></p>
+      <p class="text-gray-600">Response &amp; remedy within 72 hours.</p>
+    </section>
   </div>
 </Layout>

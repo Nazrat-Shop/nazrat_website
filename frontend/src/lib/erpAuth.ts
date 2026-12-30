@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { timingSafeCompare } from './timingSafe';
 import { getServerAdminClient } from './supabaseAdmin';
+import { getServerEnv } from './env';
 
 export interface ErpAuthResult {
   authorized: boolean;
@@ -70,9 +71,7 @@ export async function verifyErpApiKey(
   }
 
   // 2. Constant-time fallback to ERP_API_KEY env var
-  const envKey =
-    import.meta.env.ERP_API_KEY ??
-    (typeof process !== 'undefined' ? process.env.ERP_API_KEY : undefined);
+  const envKey = getServerEnv('ERP_API_KEY');
   if (envKey && timingSafeCompare(providedKey, envKey)) {
     return {
       authorized: true,

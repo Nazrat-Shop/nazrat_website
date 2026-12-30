@@ -4,6 +4,8 @@ import { cartItems, clearCart } from '../store/cartStore';
 import { supabase } from '../lib/supabase';
 import { activeCurrency, formatCurrency } from '../store/currencyStore';
 import { trackEvent } from '../lib/tracker';
+import { NAZRAT_CONFIG } from '../config/nazrat.generated';
+import { isLikelyBotCheckout, isValidManualTrxId, normalizeTrxId } from '../lib/checkoutLogic';
 import {
   BD_DIVISIONS,
   bdCheckoutSchema,
@@ -83,6 +85,16 @@ export default function CheckoutFlow() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [userPoints, setUserPoints] = useState(0);
+  const [paymentTrxId, setPaymentTrxId] = useState('');
+  const [paymentSenderNumber, setPaymentSenderNumber] = useState('');
+  const [pdpaConsent, setPdpaConsent] = useState(true);
+  const [honeypot, setHoneypot] = useState('');
+  const formLoadedAtRef = React.useRef<number>(Date.now());
+  const idempotencyKeyRef = React.useRef<string>(
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `ord_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+  );
   const [turnstileToken, setTurnstileToken] = useState<string>('');
   const turnstileRef = React.useRef<HTMLDivElement | null>(null);
   const turnstileWidgetId = React.useRef<string | null>(null);
@@ -355,6 +367,28 @@ export default function CheckoutFlow() {
       return;
     }
 
+    // Anti-bot honeypot + minimum submit time guard
+    const botCheck = isLikelyBotCheckout({
+      honeypotValue: honeypot,
+      elapsedMs: Date.now() - formLoadedAtRef.current,
+      minElapsedMs: 2500,
+    });
+    if (botCheck.blocked) {
+      setCheckoutError('Please wait a moment and review your details before placing the order.');
+      return;
+    }
+
+    if (!pdpaConsent) {
+      setCheckoutError('Please confirm the Privacy Policy & Data Processing consent checkbox.');
+      return;
+    }
+
+    const isManualBkash = paymentMethod === 'bkash' && NAZRAT_CONFIG.payments.bkashMode === 'manual_trx';
+    if (isManualBkash && !isValidManualTrxId(paymentTrxId)) {
+      setFormErrors({ paymentTrxId: 'Enter a valid bKash TrxID (8-14 alphanumeric characters).' });
+      return;
+    }
+
     setFormErrors({});
     setCheckoutError('');
     setIsSubmitting(true);
@@ -375,7 +409,9 @@ export default function CheckoutFlow() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ turnstileToken }),
         });
-        const tsJson = await tsResp.json().catch(() => ({ ok: false }));
+        const tsJson = await tsResp.json<{ ok?: boolean; error?: string }>().catch(
+          (): { ok?: boolean; error?: string } => ({ ok: false })
+        );
         if (!tsResp.ok || !tsJson?.ok) {
           throw new Error(tsJson?.error || 'Security verification failed. Please retry.');
         }
@@ -389,11 +425,14 @@ export default function CheckoutFlow() {
             phone: normalizedPhone,
             city: formData.district,
             deliveryZone: shippingQuote.zone,
-            paymentMethod,
+            paymentMethod: isManualBkash ? 'bkash_manual' : paymentMethod,
           },
           couponCode: appliedCoupon ? appliedCoupon.code : couponCode,
           userId,
           currency,
+          idempotencyKey: idempotencyKeyRef.current,
+          paymentTrxId: isManualBkash ? normalizeTrxId(paymentTrxId) : undefined,
+          paymentSenderNumber: isManualBkash ? paymentSenderNumber.trim() : undefined,
           turnstileToken: turnstileToken || undefined,
         },
       });
@@ -451,15 +490,27 @@ export default function CheckoutFlow() {
         <p className="text-gray-600 mb-2">
           Thank you for shopping with NAZRAT. Your luxury pieces are being prepared.
         </p>
-        <p className="text-sm font-medium text-brand-forest mb-8">
+        <p className="text-sm font-medium text-brand-forest mb-6">
           Order ID: <span className="font-mono bg-gray-100 px-2 py-1 rounded">{orderId}</span>
         </p>
-        <a
-          href="/"
-          className="bg-brand-forest text-white px-8 py-3 font-semibold tracking-widest uppercase text-xs hover:bg-brand-gold transition-colors"
-        >
-          Return to Boutique
-        </a>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          {NAZRAT_CONFIG.brand.whatsappNumber && (
+            <a
+              href={`https://wa.me/${NAZRAT_CONFIG.brand.whatsappNumber}?text=${encodeURIComponent(`Assalamu Alaikum NAZRAT, please confirm my order #${orderId}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-emerald-600 text-white px-6 py-3 font-semibold tracking-widest uppercase text-xs hover:bg-emerald-700 transition-colors"
+            >
+              Confirm on WhatsApp
+            </a>
+          )}
+          <a
+            href="/"
+            className="bg-brand-forest text-white px-8 py-3 font-semibold tracking-widest uppercase text-xs hover:bg-brand-gold transition-colors"
+          >
+            Return to Boutique
+          </a>
+        </div>
       </div>
     );
   }
@@ -669,6 +720,80 @@ export default function CheckoutFlow() {
               <p className="text-xs text-gray-500">Secure mobile payment.</p>
             </div>
           </div>
+
+          {paymentMethod === 'bkash' && NAZRAT_CONFIG.payments.bkashMode === 'manual_trx' && (
+            <div className="mt-4 p-4 rounded border border-pink-200 bg-pink-50/50 space-y-3">
+              <p className="text-xs text-gray-700">
+                Send exact total <strong>{formatCurrency(total, currency)}</strong> via bKash to{' '}
+                <strong className="font-mono text-pink-700">
+                  {NAZRAT_CONFIG.payments.bkashPraNumber || '01XXXXXXXXX'}
+                </strong>{' '}
+                ({NAZRAT_CONFIG.shipping.prepaidIncentiveLabel}).
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                    bKash TrxID *
+                  </label>
+                  <input
+                    type="text"
+                    name="paymentTrxId"
+                    value={paymentTrxId}
+                    onChange={(e) => setPaymentTrxId(e.target.value.toUpperCase())}
+                    placeholder="e.g. BL74K92X1M"
+                    maxLength={14}
+                    className="w-full border border-pink-300 bg-white rounded px-3 py-2 text-sm font-mono uppercase"
+                  />
+                  {formErrors.paymentTrxId && (
+                    <p className="text-xs text-red-600 mt-1">{formErrors.paymentTrxId}</p>
+                  )}
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                    Sender bKash Number
+                  </label>
+                  <input
+                    type="tel"
+                    name="paymentSenderNumber"
+                    value={paymentSenderNumber}
+                    onChange={(e) => setPaymentSenderNumber(e.target.value)}
+                    placeholder="017XXXXXXXX"
+                    className="w-full border border-gray-300 bg-white rounded px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Anti-bot hidden honeypot field */}
+          <div className="hidden" aria-hidden="true">
+            <label>
+              Website
+              <input
+                type="text"
+                name="website_url"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </label>
+          </div>
+
+          {/* PDPA 2026 explicit data consent checkbox */}
+          <label className="mt-5 flex items-start gap-2.5 text-xs text-gray-600 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={pdpaConsent}
+              onChange={(e) => setPdpaConsent(e.target.checked)}
+              className="mt-0.5 accent-brand-forest"
+            />
+            <span>
+              I agree to the{' '}
+              <a href="/privacy" className="underline text-brand-forest font-medium">Privacy Policy</a>{' '}
+              and <a href="/terms" className="underline text-brand-forest font-medium">Terms</a> for processing my order.
+            </span>
+          </label>
 
           {TURNSTILE_SITE_KEY && (
             <div ref={turnstileRef} className="mt-6" aria-label="Security verification" />

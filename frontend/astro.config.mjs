@@ -12,6 +12,7 @@ export default defineConfig({
   // Used for absolute URL generation (canonical, OG, sitemap, structured data)
   site: process.env.SITE_URL || 'https://shopnazrat.com',
   output: 'server',
+  compressHTML: true,
   adapter: cloudflare({
     imageService: 'compile',
   }),
